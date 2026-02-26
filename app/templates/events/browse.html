@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkConnect · Find Parking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .card-hover { transition: all .2s; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -12px rgba(99,102,241,.2); }
+        .occ-bar { transition: width .6s ease; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-700 min-h-screen">
+
+<!-- HEADER -->
+<header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between h-14">
+            <div class="flex items-center gap-2">
+                <span class="flex h-8 w-8 bg-indigo-600 rounded-lg items-center justify-center shadow-sm">
+                    <i class="fas fa-parking text-white text-sm"></i>
+                </span>
+                <span class="font-bold text-base text-slate-800">Park<span class="text-indigo-600">Connect</span></span>
+                <span class="hidden sm:inline ml-2 bg-indigo-100 text-indigo-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-widest">Smart Parking</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="{{ url_for('events.my_bookings') }}" class="text-xs text-slate-500 hover:text-indigo-600 transition hidden sm:block">
+                    <i class="fas fa-ticket-alt mr-1"></i> My Bookings
+                </a>
+                {% if current_user.is_authenticated and current_user.role == 'organizer' %}
+                <a href="{{ url_for('events.organizer_dashboard') }}" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+                    <i class="fas fa-building mr-1"></i> Organizer
+                </a>
+                {% elif current_user.is_authenticated %}
+                <form action="{{ url_for('events.become_organizer') }}" method="POST" class="inline">
+                    <button type="submit" class="text-xs text-indigo-600 hover:underline">Become Organizer</button>
+                </form>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Sign in</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- HERO SEARCH -->
+<div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white py-12 px-4">
+    <div class="max-w-3xl mx-auto text-center">
+        <span class="inline-flex items-center gap-1.5 bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-medium px-3 py-1 rounded-full mb-4">
+            <i class="fas fa-bolt text-yellow-400"></i> Real-time parking availability
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold mb-2">Find & Book Parking Instantly</h1>
+        <p class="text-slate-300 text-sm mb-6">Stadiums · Malls · IT Parks · Events · Religious Sites</p>
+
+        <form method="GET" action="{{ url_for('events.browse') }}"
+              class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
+            <select name="type" class="flex-1 bg-white/10 border border-white/20 text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                <option value="">All venue types</option>
+                <option value="mall"      {{ 'selected' if selected_type=='mall' }}>🏬 Mall</option>
+                <option value="stadium"   {{ 'selected' if selected_type=='stadium' }}>🏟️ Stadium</option>
+                <option value="it_park"   {{ 'selected' if selected_type=='it_park' }}>🏢 IT Park</option>
+                <option value="religious" {{ 'selected' if selected_type=='religious' }}>🕌 Religious Site</option>
+                <option value="event"     {{ 'selected' if selected_type=='event' }}>🎪 Event / Rally</option>
+            </select>
+            <input type="text" name="city" placeholder="City (e.g. Bangalore)" value="{{ selected_city }}"
+                   class="flex-1 bg-white/10 border border-white/20 placeholder-slate-400 text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl transition flex items-center gap-2 justify-center">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </form>
+    </div>
+</div>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- Stats strip -->
+    <div class="grid grid-cols-3 sm:grid-cols-3 gap-3 mb-7">
+        {% set total_venues = venues|length %}
+        {% set total_slots = venues|sum(attribute='total_capacity') %}
+        {% set avail_slots = venues|sum(attribute='total_available') %}
+        <div class="bg-white border border-slate-200 rounded-xl p-4 text-center shadow-sm">
+            <p class="text-xl font-extrabold text-indigo-600">{{ total_venues }}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5 uppercase tracking-wide">Venues</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 text-center shadow-sm">
+            <p class="text-xl font-extrabold text-emerald-600">{{ avail_slots }}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5 uppercase tracking-wide">Slots Available</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 text-center shadow-sm">
+            <p class="text-xl font-extrabold text-slate-700">{{ total_slots }}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5 uppercase tracking-wide">Total Capacity</p>
+        </div>
+    </div>
+
+    {% if not venues %}
+    <div class="text-center py-20 text-slate-400">
+        <i class="fas fa-parking text-5xl mb-4 block"></i>
+        <p class="font-semibold">No venues found</p>
+        <p class="text-xs mt-1">Try a different city or type</p>
+    </div>
+    {% else %}
+    <!-- Results header -->
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-semibold text-slate-700">{{ venues|length }} venue{{ 's' if venues|length != 1 }} found</h2>
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Available
+            <span class="w-2 h-2 rounded-full bg-amber-400 inline-block ml-2"></span> Limited
+            <span class="w-2 h-2 rounded-full bg-rose-400 inline-block ml-2"></span> Full
+        </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {% set type_icons = {'mall':'shopping-bag','stadium':'futbol','it_park':'building','religious':'place-of-worship','event':'calendar-alt','other':'map-marker-alt'} %}
+        {% set type_colors = {'mall':'violet','stadium':'blue','it_park':'indigo','religious':'amber','event':'emerald','other':'slate'} %}
+
+        {% for v in venues %}
+        {% set color = type_colors.get(v.venue_type, 'indigo') %}
+        {% set icon  = type_icons.get(v.venue_type, 'parking') %}
+        {% set pct   = v.occupancy_pct %}
+        {% set avail_color = 'emerald' if pct < 70 else ('amber' if pct < 90 else 'rose') %}
+
+        <a href="{{ url_for('events.venue_detail', venue_id=v.id) }}"
+           class="card-hover bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm block">
+            <!-- Header band -->
+            <div class="bg-gradient-to-r from-{{ color }}-600 to-{{ color }}-700 p-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-{{ icon }} text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-white font-semibold text-sm leading-tight">{{ v.name }}</p>
+                        <p class="text-white/70 text-[10px]">{{ v.city }}</p>
+                    </div>
+                </div>
+                <span class="bg-{{ avail_color }}-500 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
+                    {{ '🔴 Full' if pct >= 100 else ('🟡 Limited' if pct >= 70 else '🟢 Available') }}
+                </span>
+            </div>
+
+            <div class="p-4">
+                {% if v.event_name %}
+                <p class="text-xs font-semibold text-slate-700 mb-1">
+                    <i class="fas fa-star text-amber-400 mr-1"></i>{{ v.event_name }}
+                </p>
+                {% endif %}
+                {% if v.event_date %}
+                <p class="text-[10px] text-slate-400 mb-3">
+                    <i class="fas fa-calendar mr-1"></i>{{ v.event_date.strftime('%d %b %Y') }}
+                </p>
+                {% endif %}
+                {% if v.address %}
+                <p class="text-[10px] text-slate-400 mb-3 truncate">
+                    <i class="fas fa-map-marker-alt mr-1"></i>{{ v.address }}
+                </p>
+                {% endif %}
+
+                <!-- Occupancy bar -->
+                <div class="mb-3">
+                    <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+                        <span>{{ v.total_available }} slots free</span>
+                        <span>{{ pct }}% full</span>
+                    </div>
+                    <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="occ-bar h-full bg-{{ avail_color }}-500 rounded-full" style="width:{{ pct }}%"></div>
+                    </div>
+                </div>
+
+                <!-- Zone chips -->
+                <div class="flex flex-wrap gap-1 mb-3">
+                    {% for zone in v.zones[:3] %}
+                    <span class="bg-slate-100 text-slate-600 text-[10px] font-medium px-2 py-0.5 rounded-full">
+                        {{ zone.name }} · {{ zone.vehicle_type }} · ₹{{ zone.price_per_hour|int }}/hr
+                    </span>
+                    {% endfor %}
+                    {% if v.zones|length > 3 %}
+                    <span class="text-[10px] text-slate-400">+{{ v.zones|length - 3 }} more</span>
+                    {% endif %}
+                </div>
+
+                <div class="flex justify-end">
+                    <span class="text-xs text-indigo-600 font-semibold">Book now →</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</main>
+
+{% include 'partials/legal_footer.html' %}
+</body>
+</html>

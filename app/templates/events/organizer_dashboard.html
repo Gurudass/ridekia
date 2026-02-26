@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizer Dashboard · ParkConnect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>body{font-family:'Inter',sans-serif;}</style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-700">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between h-14">
+        <div class="flex items-center gap-3">
+            <a href="{{ url_for('main.dashboard') }}" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500"><i class="fas fa-arrow-left text-sm"></i></a>
+            <div class="flex items-center gap-2">
+                <span class="flex h-8 w-8 bg-slate-900 rounded-lg items-center justify-center shadow-sm"><i class="fas fa-building text-white text-sm"></i></span>
+                <span class="font-bold text-base text-slate-800">Organizer<span class="text-indigo-600"> Panel</span></span>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="{{ url_for('events.browse') }}" class="text-xs text-slate-400 hover:text-indigo-600 hidden sm:block"><i class="fas fa-external-link-alt mr-1"></i> Public View</a>
+            <a href="{{ url_for('events.create_venue') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                <i class="fas fa-plus mr-1"></i> New Venue
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-xl font-extrabold text-slate-800">Welcome, {{ current_user.name }}</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Manage your venues, zones, and track real-time occupancy</p>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for c, m in messages %}
+    <div class="mb-4 text-xs font-medium px-4 py-3 rounded-xl border {{ 'bg-red-50 text-red-700 border-red-200' if c=='error' else 'bg-emerald-50 text-emerald-700 border-emerald-200' }}">{{ m }}</div>
+    {% endfor %}{% endwith %}
+
+    <!-- Summary cards -->
+    {% set total_venues   = venues|length %}
+    {% set active_venues  = venues|selectattr('is_active')|list|length %}
+    {% set total_capacity = venues|sum(attribute='total_capacity') %}
+    {% set total_available= venues|sum(attribute='total_available') %}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {% for val, label, icon, color in [
+            (total_venues,   'Total Venues',    'building',   'slate'),
+            (active_venues,  'Active Venues',   'check-circle','emerald'),
+            (total_capacity, 'Total Capacity',  'parking',     'indigo'),
+            (total_capacity - total_available, 'Vehicles Parked', 'car', 'amber'),
+        ] %}
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">{{ label }}</span>
+                <span class="w-7 h-7 bg-{{ color }}-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-{{ icon }} text-{{ color }}-600 text-xs"></i>
+                </span>
+            </div>
+            <p class="text-2xl font-extrabold text-{{ color }}-600">{{ val }}</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Venues grid -->
+    {% if not venues %}
+    <div class="text-center py-20 text-slate-400">
+        <i class="fas fa-building text-5xl mb-4 block"></i>
+        <p class="font-semibold">No venues yet</p>
+        <a href="{{ url_for('events.create_venue') }}" class="mt-3 inline-block bg-indigo-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-indigo-700 transition">Create your first venue</a>
+    </div>
+    {% else %}
+    <h2 class="text-sm font-bold text-slate-700 mb-4">Your Venues</h2>
+    <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
+        {% for v in venues %}
+        {% set pct = v.occupancy_pct %}
+        {% set avail_color = 'emerald' if pct < 70 else ('amber' if pct < 90 else 'rose') %}
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <!-- Header -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 class="font-bold text-slate-800 text-sm">{{ v.name }}</h3>
+                        <span class="w-2 h-2 rounded-full {{ 'bg-emerald-400' if v.is_active else 'bg-slate-300' }}"></span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-0.5">{{ v.city }} · {{ v.venue_type|capitalize }}</p>
+                </div>
+                <span class="bg-{{ avail_color }}-100 text-{{ avail_color }}-700 text-xs font-bold px-2.5 py-1 rounded-full">
+                    {{ pct }}% full
+                </span>
+            </div>
+            <!-- Stats -->
+            <div class="px-5 py-3 grid grid-cols-3 gap-2 border-b border-slate-100">
+                <div class="text-center">
+                    <p class="text-base font-extrabold text-slate-800">{{ v.zones|length }}</p>
+                    <p class="text-[10px] text-slate-400">Zones</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-base font-extrabold text-emerald-600">{{ v.total_available }}</p>
+                    <p class="text-[10px] text-slate-400">Free</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-base font-extrabold text-slate-800">{{ v.total_capacity }}</p>
+                    <p class="text-[10px] text-slate-400">Total</p>
+                </div>
+            </div>
+            <!-- Occupancy bar -->
+            <div class="px-5 pt-3 pb-4">
+                <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden mb-4">
+                    <div class="h-full bg-{{ avail_color }}-500 rounded-full" style="width:{{ pct }}%"></div>
+                </div>
+                <!-- Action buttons -->
+                <div class="grid grid-cols-2 gap-2">
+                    <a href="{{ url_for('events.live_dashboard', venue_id=v.id) }}"
+                       class="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 rounded-lg transition">
+                        <i class="fas fa-chart-bar"></i> Live
+                    </a>
+                    <a href="{{ url_for('events.manage_zones', venue_id=v.id) }}"
+                       class="flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2 rounded-lg transition">
+                        <i class="fas fa-layer-group"></i> Zones
+                    </a>
+                    <a href="{{ url_for('events.gate_scanner', venue_id=v.id) }}"
+                       class="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 rounded-lg transition">
+                        <i class="fas fa-qrcode"></i> Gate
+                    </a>
+                    <form action="{{ url_for('events.toggle_venue', venue_id=v.id) }}" method="POST">
+                        <button type="submit"
+                                class="w-full flex items-center justify-center gap-1.5 {{ 'bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200' if v.is_active else 'bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200' }} text-xs font-semibold py-2 rounded-lg transition">
+                            <i class="fas fa-{{ 'pause' if v.is_active else 'play' }}"></i>
+                            {{ 'Deactivate' if v.is_active else 'Activate' }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</main>
+{% include 'partials/legal_footer.html' %}
+</body>
+</html>

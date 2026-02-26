@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FleetOS · Owner Notified</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f8fafc; }
+        .glass-header { background: rgba(255,255,255,0.8); backdrop-filter: blur(8px); }
+    </style>
+</head>
+<body class="text-slate-700">
+
+<!-- ========== COMPACT HEADER (brand only, no user actions) ========== -->
+<header class="glass-header border-b border-slate-200/70 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between h-14">
+            <!-- left logo -->
+            <div class="flex items-center gap-2">
+                <span class="flex h-8 w-8 bg-indigo-600 rounded-lg items-center justify-center shadow-sm">
+                    <i class="fas fa-car-side text-white text-sm"></i>
+                </span>
+                <span class="font-bold text-base text-slate-800">Fleet<span class="text-indigo-600">OS</span></span>
+            </div>
+            <!-- optional home link (very subtle) -->
+            <a href="/" class="text-sm text-slate-400 hover:text-indigo-600 transition">
+                <i class="fas fa-home"></i>
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- ========== MAIN CONFIRMATION CARD ========== -->
+<main class="flex items-center justify-center min-h-[calc(100vh-3.5rem)] px-4 py-8">
+    <div class="w-full max-w-md">
+        <!-- success card -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-xl p-8 text-center">
+            <!-- large success icon -->
+            <div class="inline-flex h-20 w-20 bg-emerald-100 rounded-full items-center justify-center mb-5">
+                <i class="fas fa-check-circle text-emerald-600 text-4xl"></i>
+            </div>
+            
+            <h2 class="text-2xl font-bold text-slate-800 mb-2">✅ Owner notified!</h2>
+            <p class="text-slate-500 text-sm mb-6">The vehicle owner has been informed and will respond shortly.</p>
+            
+            <!-- optional illustration or details -->
+            <div class="bg-slate-50 rounded-xl p-4 mb-6 text-left text-sm border border-slate-100">
+                <div class="flex items-center gap-3 text-slate-600">
+                    <i class="fas fa-info-circle text-indigo-400"></i>
+                    <span>A copy of this notification has been sent to the owner's dashboard.</span>
+                </div>
+            </div>
+
+            <!-- action button -->
+            <a href="/" class="inline-block w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-lg shadow-md transition">
+                <i class="fas fa-arrow-left mr-2"></i> Back to home
+            </a>
+            
+            <p class="text-xs text-slate-400 mt-4">
+                You can now close this window
+            </p>
+        </div>
+
+        <!-- tiny footer note -->
+        <p class="text-center text-[10px] text-slate-400 mt-6">
+            FleetOS · instant notifications
+        </p>
+    </div>
+</main>
+
+</body>
+</html>

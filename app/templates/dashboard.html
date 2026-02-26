@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkConnect · Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f8fafc; }
+        .glass-header { background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); }
+
+        /* ── Dropdown ── */
+        .hdr-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 340px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(15,23,42,.13), 0 2px 8px rgba(15,23,42,.06);
+            z-index: 200;
+            overflow: hidden;
+            animation: dropDown .2s cubic-bezier(.34,1.35,.64,1);
+            transform-origin: top right;
+        }
+        .hdr-dropdown.open { display: block; }
+
+        @keyframes dropDown {
+            from { opacity: 0; transform: scale(.93) translateY(-8px); }
+            to   { opacity: 1; transform: scale(1)   translateY(0);    }
+        }
+
+        .drop-scroll { max-height: 300px; overflow-y: auto; }
+        .drop-scroll::-webkit-scrollbar { width: 4px; }
+        .drop-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 99px; }
+
+        /* ── Badge ── */
+        .notif-badge {
+            position: absolute; top: -5px; right: -5px;
+            background: #ef4444; color: #fff;
+            font-size: 9px; font-weight: 700; line-height: 1;
+            min-width: 17px; height: 17px;
+            border-radius: 99px; padding: 0 4px;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid #fff;
+        }
+        .notif-badge[data-count="0"] { display: none; }
+
+        /* ── Icon btn ── */
+        .icon-btn {
+            position: relative;
+            width: 38px; height: 38px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: background .15s;
+        }
+        .icon-btn:hover  { background: #f1f5f9; }
+        .icon-btn.active { background: #eef2ff; }
+
+        /* ── Flash toast ── */
+        .flash-toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+            background: #1e293b; color: #fff; padding: 9px 20px;
+            border-radius: 30px; font-size: 12px; font-weight: 500;
+            z-index: 9999; box-shadow: 0 4px 16px rgba(0,0,0,.18);
+            display: flex; align-items: center; gap-8px;
+            animation: toastIn .25s ease;
+        }
+        @keyframes toastIn { from { opacity:0; transform: translateX(-50%) translateY(10px); } to { opacity:1; transform: translateX(-50%) translateY(0); } }
+    </style>
+</head>
+<body class="text-slate-700 min-h-screen">
+
+<!-- Flash messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, message in messages %}
+<div class="flash-toast" id="flash-msg">
+    <i class="fas fa-check-circle text-emerald-400 mr-2"></i> {{ message }}
+</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+<!-- ============================================================
+     HEADER
+============================================================ -->
+<header class="glass-header border-b border-slate-200/70 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between h-14">
+
+            <!-- Logo -->
+            <div class="flex items-center gap-2">
+                <span class="flex h-8 w-8 bg-indigo-600 rounded-lg items-center justify-center shadow-sm">
+                    <i class="fas fa-parking text-white text-sm"></i>
+                </span>
+                <span class="font-bold text-base text-slate-800">Park<span class="text-indigo-600">Connect</span></span>
+            </div>
+
+            <!-- Right side -->
+            <div class="flex items-center gap-1 sm:gap-2">
+
+                <!-- ── BELL (Notifications) ── -->
+                <div class="relative" id="bell-wrapper">
+                    <div class="icon-btn" id="bell-btn" onclick="toggleDropdown('notif-dd','bell-btn','bell-badge','pc_notif_seen',{{ notifications|length }})">
+                        <i class="fas fa-bell text-slate-500 text-[15px]"></i>
+                        <span class="notif-badge" id="bell-badge">0</span>
+                    </div>
+
+                    <div class="hdr-dropdown" id="notif-dd">
+                        <!-- header -->
+                        <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+                            <span class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                                <i class="fas fa-bell text-amber-400 text-xs"></i> Notifications
+                            </span>
+                            <span class="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-medium">
+                                {{ notifications|length }} total
+                            </span>
+                        </div>
+
+                        <!-- latest 5 -->
+                        <div class="drop-scroll divide-y divide-slate-50">
+                            {% for n in notifications[:5] %}
+                            <div class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition">
+                                <div class="w-8 h-8 bg-amber-100 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i class="fas fa-exclamation-triangle text-amber-500 text-[10px]"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-xs font-semibold text-slate-800">{{ n.issue_type }}</p>
+                                    <p class="text-[10px] text-slate-400 mt-0.5">
+                                        {% for v in vehicles if v.id == n.vehicle_id %}{{ v.vehicle_number }}{% endfor %}
+                                        · {{ n.timestamp.strftime('%d %b, %I:%M %p') if n.timestamp else '' }}
+                                    </p>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="p-6 text-center text-slate-400">
+                                <i class="far fa-bell-slash text-2xl mb-1 block"></i>
+                                <p class="text-xs">No notifications yet</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- footer -->
+                        {% if notifications|length > 0 %}
+                        <a href="{{ url_for('main.all_notifications') }}"
+                           class="flex items-center justify-between px-4 py-2.5 bg-slate-50 border-t border-slate-100 hover:bg-slate-100 transition">
+                            <span class="text-xs font-medium text-indigo-600">View all {{ notifications|length }} notifications</span>
+                            <i class="fas fa-chevron-right text-indigo-400 text-[10px]"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- ── CHAT ── -->
+                <div class="relative" id="chat-wrapper">
+                    <div class="icon-btn" id="chat-btn" onclick="toggleDropdown('chat-dd','chat-btn','chat-badge','pc_chat_seen',{{ conversations|length }})">
+                        <i class="fas fa-comment-dots text-slate-500 text-[15px]"></i>
+                        <span class="notif-badge" id="chat-badge">0</span>
+                    </div>
+
+                    <div class="hdr-dropdown" id="chat-dd">
+                        <!-- header -->
+                        <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+                            <span class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                                <i class="fas fa-comment-dots text-emerald-400 text-xs"></i> Active Chats
+                            </span>
+                            <span class="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">
+                                {{ conversations|length }} active
+                            </span>
+                        </div>
+
+                        <!-- latest 5 active -->
+                        <div class="drop-scroll divide-y divide-slate-50">
+                            {% for convo in conversations[:5] %}
+                            <a href="{{ url_for('main.owner_chat', conversation_id=convo.id) }}"
+                               class="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition group">
+                                <div class="w-9 h-9 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 font-bold text-sm flex-shrink-0">
+                                    {{ loop.index }}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between gap-1">
+                                        <p class="text-xs font-semibold text-slate-800 truncate">
+                                            {% for v in vehicles if v.id == convo.vehicle_id %}{{ v.vehicle_number }}{% endfor %}
+                                        </p>
+                                        <span class="text-[9px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full flex-shrink-0">live</span>
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 truncate mt-0.5">
+                                        {{ convo.created_at.strftime('%d %b, %I:%M %p') if convo.created_at else '' }}
+                                    </p>
+                                </div>
+                                <i class="fas fa-chevron-right text-slate-300 text-[10px] group-hover:text-indigo-400 transition"></i>
+                            </a>
+                            {% else %}
+                            <div class="p-6 text-center text-slate-400">
+                                <i class="far fa-comments text-2xl mb-1 block"></i>
+                                <p class="text-xs">No active chats</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- footer -->
+                        <a href="{{ url_for('main.all_chats') }}"
+                           class="flex items-center justify-between px-4 py-2.5 bg-slate-50 border-t border-slate-100 hover:bg-slate-100 transition">
+                            <span class="text-xs font-medium text-indigo-600">View all chats & history</span>
+                            <i class="fas fa-chevron-right text-indigo-400 text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- divider -->
+                <span class="w-px h-5 bg-slate-200 mx-1"></span>
+
+                <!-- Avatar + logout + profile -->
+                <div class="flex items-center gap-1.5">
+                    <a href="{{ url_for('auth.profile') }}"
+                       class="h-8 w-8 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-sm hover:bg-indigo-700 transition" title="My Profile">
+                        {{ current_user.name[0]|upper if current_user.name else 'U' }}
+                    </a>
+                    <a href="/logout" class="icon-btn text-slate-400 hover:text-rose-500" title="Logout">
+                        <i class="fas fa-sign-out-alt text-sm"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+<!-- ============================================================
+     MAIN
+============================================================ -->
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+    <!-- Welcome strip -->
+    <div class="mb-6 flex items-center justify-between flex-wrap gap-3">
+        <div>
+            <h1 class="text-lg font-bold text-slate-800">
+                Good {% if now_hour < 12 %}morning{% elif now_hour < 17 %}afternoon{% else %}evening{% endif %},
+                {{ current_user.name.split()[0] if current_user.name else 'there' }} 👋
+            </h1>
+            <p class="text-xs text-slate-500 mt-0.5">Here's your fleet overview</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-full px-3 py-1 text-xs font-medium text-slate-600 shadow-sm">
+                <i class="fas fa-car text-indigo-500"></i> {{ vehicles|length }} vehicles
+            </span>
+            <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-full px-3 py-1 text-xs font-medium text-slate-600 shadow-sm">
+                <i class="fas fa-bell text-amber-400"></i> {{ notifications|length }} alerts
+            </span>
+            <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-full px-3 py-1 text-xs font-medium text-slate-600 shadow-sm">
+                <i class="fas fa-comment-dots text-emerald-500"></i> {{ conversations|length }} active chats
+            </span>
+        </div>
+    </div>
+
+    <!-- ADD VEHICLE -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <span class="h-9 w-9 bg-indigo-100 rounded-lg flex items-center justify-center text-indigo-600">
+                <i class="fas fa-plus"></i>
+            </span>
+            <div>
+                <h2 class="text-sm font-semibold text-slate-800">Register new vehicle</h2>
+                <p class="text-xs text-slate-500">Generate QR &amp; notification link</p>
+            </div>
+        </div>
+        <form method="POST" action="/add_vehicle" class="flex flex-1 max-w-md gap-2">
+            <input type="text" name="vehicle_number" placeholder="KA 01 AB 1234" required
+                   class="w-full px-4 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-300 focus:outline-none transition">
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2 rounded-lg shadow-sm whitespace-nowrap transition">
+                Add
+            </button>
+        </form>
+    </div>
+
+    <!-- FLEET GRID -->
+    <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <i class="fas fa-car text-indigo-400"></i> Your fleet
+        </h2>
+        <span class="text-xs bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">{{ vehicles|length }}</span>
+    </div>
+
+    {% if vehicles %}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for vehicle in vehicles %}
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md transition group">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-slate-800 truncate">{{ vehicle.vehicle_number }}</h3>
+                <span class="bg-indigo-50 text-indigo-700 text-[10px] px-2 py-0.5 rounded-full border border-indigo-200 font-medium">active</span>
+            </div>
+            {% if vehicle.qr_image %}
+            <div class="flex justify-center my-3 bg-slate-50 rounded-lg p-2">
+                <img src="{{ url_for('static', filename=vehicle.qr_image) }}" class="w-24 h-24 object-contain">
+            </div>
+            {% endif %}
+            <div class="bg-slate-50 p-2 rounded-lg border border-slate-100 mb-3">
+                <div class="flex items-center gap-1">
+                    <code class="text-[10px] font-mono bg-white px-2 py-1 rounded border border-slate-200 truncate flex-1">
+                        {{ request.host_url }}notify/{{ vehicle.unique_code }}
+                    </code>
+                    <button onclick="copyLink('{{ request.host_url }}notify/{{ vehicle.unique_code }}')"
+                            class="bg-white text-indigo-600 border border-indigo-200 hover:bg-indigo-50 p-1.5 rounded text-xs transition">
+                        <i class="far fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="copyLink('{{ request.host_url }}notify/{{ vehicle.unique_code }}')"
+                        class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium py-2 rounded-lg transition">
+                    <i class="fas fa-copy mr-1"></i>Copy link
+                </button>
+                <a href="#" class="bg-slate-100 hover:bg-slate-200 text-slate-600 p-2 rounded-lg text-xs transition">
+                    <i class="fas fa-qrcode"></i>
+                </a>
+                <!-- Delete vehicle -->
+                <form action="{{ url_for('main.delete_vehicle', vehicle_id=vehicle.id) }}" method="POST"
+                      onsubmit="return confirm('Remove {{ vehicle.vehicle_number }}? This deletes all its chats and notifications.')">
+                    <button type="submit" class="bg-rose-50 hover:bg-rose-100 text-rose-500 hover:text-rose-600 border border-rose-200 p-2 rounded-lg text-xs transition" title="Remove vehicle">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="bg-white border border-slate-200 rounded-xl p-10 text-center">
+        <div class="h-16 w-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <i class="fas fa-car-side text-slate-300 text-2xl"></i>
+        </div>
+        <p class="text-sm font-medium text-slate-600">No vehicles yet</p>
+        <p class="text-xs text-slate-400 mt-1">Add one using the form above</p>
+    </div>
+    {% endif %}
+
+</main>
+
+<!-- footer -->
+<footer class="max-w-7xl mx-auto px-4 sm:px-6 py-5 mt-4 border-t border-slate-200">
+    <div class="flex flex-wrap items-center justify-between gap-3 text-[10px] text-slate-400">
+        <span>© 2025 ParkConnect · All rights reserved</span>
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{{ url_for('main.pricing') }}"  class="hover:text-indigo-600 transition">Pricing</a>
+            <a href="{{ url_for('main.faq') }}"      class="hover:text-indigo-600 transition">FAQ</a>
+            <a href="{{ url_for('main.terms') }}"    class="hover:text-indigo-600 transition">Terms</a>
+            <a href="{{ url_for('main.privacy') }}"  class="hover:text-indigo-600 transition">Privacy</a>
+            <a href="{{ url_for('main.cookies') }}"  class="hover:text-indigo-600 transition">Cookies</a>
+        </div>
+    </div>
+</footer>
+
+
+
+<!-- ============================================================
+     SCRIPTS
+============================================================ -->
+<script>
+// ── Badge persistence via localStorage ───────────────────────
+const TOTAL_NOTIF = {{ notifications|length }};
+const TOTAL_CHAT  = {{ conversations|length }};
+
+function getCount(key) { return parseInt(localStorage.getItem(key) || '0', 10); }
+function setCount(key, n) { localStorage.setItem(key, n); }
+
+function applyBadge(id, total, key) {
+    const unread = Math.max(0, total - getCount(key));
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (unread === 0) { el.setAttribute('data-count','0'); el.style.display='none'; }
+    else { el.removeAttribute('data-count'); el.style.display='flex'; el.textContent = unread > 9 ? '9+' : unread; }
+}
+
+// ── Dropdown toggle ──────────────────────────────────────────
+function toggleDropdown(ddId, btnId, badgeId, storageKey, total) {
+    const dd  = document.getElementById(ddId);
+    const btn = document.getElementById(btnId);
+
+    // close others
+    document.querySelectorAll('.hdr-dropdown').forEach(d => { if (d.id !== ddId) d.classList.remove('open'); });
+    document.querySelectorAll('.icon-btn').forEach(b => { if (b.id !== btnId) b.classList.remove('active'); });
+
+    const open = dd.classList.toggle('open');
+    btn.classList.toggle('active', open);
+
+    if (open) {
+        setCount(storageKey, total);
+        applyBadge(badgeId, total, storageKey);
+    }
+}
+
+document.addEventListener('click', e => {
+    const inside = ['bell-wrapper','chat-wrapper'].some(id => document.getElementById(id)?.contains(e.target));
+    if (!inside) {
+        document.querySelectorAll('.hdr-dropdown').forEach(d => d.classList.remove('open'));
+        document.querySelectorAll('.icon-btn').forEach(b => b.classList.remove('active'));
+    }
+});
+
+// On load: show unread counts
+window.addEventListener('DOMContentLoaded', () => {
+    applyBadge('bell-badge', TOTAL_NOTIF, 'pc_notif_seen');
+    applyBadge('chat-badge', TOTAL_CHAT,  'pc_chat_seen');
+
+    // Auto-dismiss flash toast
+    const toast = document.getElementById('flash-msg');
+    if (toast) setTimeout(() => { toast.style.opacity='0'; toast.style.transition='opacity .3s'; setTimeout(()=>toast.remove(),300); }, 2800);
+});
+
+// ── Copy link ────────────────────────────────────────────────
+function copyLink(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        const t = document.createElement('div');
+        t.className = 'flash-toast';
+        t.innerHTML = '<i class="fas fa-link mr-2 text-indigo-400"></i> Link copied!';
+        document.body.appendChild(t);
+        setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),300); }, 1600);
+    }).catch(() => alert(text));
+}
+</script>
+</body>
+</html>

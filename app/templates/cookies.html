@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkConnect · Cookies Policy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .prose h2 { font-size: 1.1rem; font-weight: 700; color: #1e293b; margin-top: 2rem; margin-bottom: .5rem; display: flex; align-items: center; gap: .5rem; }
+        .prose p { font-size: .875rem; color: #475569; line-height: 1.75; margin-bottom: .75rem; }
+        .prose ul { list-style: none; padding: 0; margin-bottom: .75rem; }
+        .prose ul li { font-size: .875rem; color: #475569; line-height: 1.75; padding-left: 1.4rem; position: relative; }
+        .prose ul li::before { content: "•"; position: absolute; left: .4rem; color: #6366f1; font-weight: 700; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-700 min-h-screen">
+
+<header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between h-14">
+            <div class="flex items-center gap-3">
+                <a href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.home') }}"
+                   class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 transition">
+                    <i class="fas fa-arrow-left text-sm"></i>
+                </a>
+                <div class="flex items-center gap-2">
+                    <span class="flex h-8 w-8 bg-indigo-600 rounded-lg items-center justify-center shadow-sm">
+                        <i class="fas fa-parking text-white text-sm"></i>
+                    </span>
+                    <span class="font-bold text-base text-slate-800">Park<span class="text-indigo-600">Connect</span></span>
+                </div>
+            </div>
+            <span class="text-xs text-slate-400 hidden sm:block">Last updated: February 2025</span>
+        </div>
+    </div>
+</header>
+
+<!-- HERO -->
+<div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white py-12 px-4">
+    <div class="max-w-3xl mx-auto text-center">
+        <div class="inline-flex items-center justify-center w-14 h-14 bg-white/10 rounded-2xl mb-4">
+            <i class="fas fa-cookie-bite text-2xl"></i>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold mb-2">Cookies Policy</h1>
+        <p class="text-amber-100 text-sm max-w-xl mx-auto">
+            We keep our cookie usage minimal and essential. Here's exactly what we use and why.
+        </p>
+    </div>
+</div>
+
+<main class="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+
+    <!-- Summary cards -->
+    <div class="grid sm:grid-cols-3 gap-4 mb-8">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center">
+            <i class="fas fa-check-circle text-emerald-500 text-xl mb-2 block"></i>
+            <p class="text-xs font-bold text-emerald-800">Essential Only</p>
+            <p class="text-[10px] text-emerald-600 mt-1">We only use cookies necessary for the site to function</p>
+        </div>
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4 text-center">
+            <i class="fas fa-times-circle text-red-400 text-xl mb-2 block"></i>
+            <p class="text-xs font-bold text-red-800">No Ad Cookies</p>
+            <p class="text-[10px] text-red-600 mt-1">We don't use tracking or advertising cookies</p>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center">
+            <i class="fas fa-sliders-h text-blue-500 text-xl mb-2 block"></i>
+            <p class="text-xs font-bold text-blue-800">No Consent Banner</p>
+            <p class="text-[10px] text-blue-600 mt-1">Essential cookies don't require your consent</p>
+        </div>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-7 sm:p-10 prose">
+
+        <section id="what">
+            <h2><i class="fas fa-cookie-bite text-amber-400 text-sm"></i> What Are Cookies?</h2>
+            <p>Cookies are small text files placed on your device by a website when you visit it. They are widely used to make websites work efficiently and to provide information to website owners. Cookies cannot execute programs or deliver viruses to your device.</p>
+        </section>
+
+        <section id="types">
+            <h2><i class="fas fa-list text-amber-400 text-sm"></i> Cookies We Use</h2>
+
+            <!-- Cookie table -->
+            <div class="not-prose overflow-x-auto">
+                <table class="w-full text-xs border-collapse mt-2 mb-6">
+                    <thead>
+                        <tr class="bg-slate-50 border border-slate-200">
+                            <th class="text-left px-4 py-3 text-slate-600 font-semibold border-r border-slate-200">Cookie Name</th>
+                            <th class="text-left px-4 py-3 text-slate-600 font-semibold border-r border-slate-200">Type</th>
+                            <th class="text-left px-4 py-3 text-slate-600 font-semibold border-r border-slate-200">Purpose</th>
+                            <th class="text-left px-4 py-3 text-slate-600 font-semibold">Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 border border-slate-200">
+                        {% for row in [
+                            ('session', 'Essential', 'Keeps you logged in while browsing your dashboard', 'Until browser close'),
+                            ('remember_token', 'Essential', 'Optional "remember me" persistent login', '14 days'),
+                            ('flashed_messages', 'Functional', 'Displays success/error messages after form submission', 'Session only'),
+                            ('pc_notif_seen', 'Functional', 'Tracks notification badge count (stored in localStorage, not a cookie)', 'Persistent (local)'),
+                        ] %}
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 font-mono text-indigo-700 border-r border-slate-100">{{ row[0] }}</td>
+                            <td class="px-4 py-3 border-r border-slate-100">
+                                <span class="bg-{{ 'emerald' if row[1] == 'Essential' else 'blue' }}-100 text-{{ 'emerald' if row[1] == 'Essential' else 'blue' }}-700 px-2 py-0.5 rounded-full font-medium">
+                                    {{ row[1] }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 text-slate-600 border-r border-slate-100">{{ row[2] }}</td>
+                            <td class="px-4 py-3 text-slate-500">{{ row[3] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="third-party">
+            <h2><i class="fas fa-external-link-alt text-amber-400 text-sm"></i> Third-Party Cookies</h2>
+            <p>ParkConnect does <strong>not</strong> load any third-party tracking scripts (Google Analytics, Facebook Pixel, etc.). We use CDN-hosted libraries (Tailwind CSS, Font Awesome) which may set their own cookies, but these are purely technical and do not track you across websites.</p>
+        </section>
+
+        <section id="localStorage">
+            <h2><i class="fas fa-hdd text-amber-400 text-sm"></i> Local Storage</h2>
+            <p>In addition to cookies, we use your browser's <strong>localStorage</strong> to remember how many notifications you've seen (for the badge counter on your dashboard). This data never leaves your device and is never sent to our servers.</p>
+            <p>You can clear localStorage at any time via your browser's developer tools (Application → Local Storage → Clear).</p>
+        </section>
+
+        <section id="control">
+            <h2><i class="fas fa-sliders-h text-amber-400 text-sm"></i> Controlling Cookies</h2>
+            <p>You can control cookie use through your browser settings:</p>
+            <ul>
+                <li><strong>Chrome:</strong> Settings → Privacy and security → Cookies and other site data</li>
+                <li><strong>Safari:</strong> Preferences → Privacy → Manage Website Data</li>
+                <li><strong>Firefox:</strong> Options → Privacy & Security → Cookies and Site Data</li>
+                <li><strong>Edge:</strong> Settings → Cookies and site permissions</li>
+            </ul>
+            <p>Note: Blocking the <code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">session</code> cookie will prevent you from staying logged in to your ParkConnect owner dashboard.</p>
+        </section>
+
+        <section id="contact">
+            <h2><i class="fas fa-envelope text-amber-400 text-sm"></i> Questions?</h2>
+            <div class="not-prose bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                <p class="text-sm text-slate-600 flex items-center gap-2"><i class="fas fa-envelope text-amber-500 w-4"></i> privacy@parkconnect.app</p>
+                <p class="text-sm text-slate-600 flex items-center gap-2"><i class="fas fa-map-marker-alt text-amber-500 w-4"></i> Bangalore, Karnataka, India</p>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+{% include 'partials/legal_footer.html' %}
+</body>
+</html>

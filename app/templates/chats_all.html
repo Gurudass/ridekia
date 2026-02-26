@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkConnect · All Chats</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>body { font-family: 'Inter', sans-serif; background: #f8fafc; }</style>
+</head>
+<body class="text-slate-700 min-h-screen">
+
+<!-- Header -->
+<header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center gap-3 h-14">
+            <a href="{{ url_for('main.dashboard') }}"
+               class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 hover:text-indigo-600 transition">
+                <i class="fas fa-arrow-left text-sm"></i>
+            </a>
+            <span class="flex h-8 w-8 bg-indigo-600 rounded-lg items-center justify-center shadow-sm">
+                <i class="fas fa-parking text-white text-sm"></i>
+            </span>
+            <div>
+                <p class="text-sm font-bold text-slate-800">All Chats</p>
+                <p class="text-[10px] text-slate-400">{{ active_count }} active · {{ resolved_count }} resolved</p>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-4 sm:px-6 py-6">
+
+    <!-- Tabs -->
+    <div class="flex gap-1 bg-slate-100 p-1 rounded-xl mb-5 w-fit">
+        <a href="{{ url_for('main.all_chats', tab='active') }}"
+           class="px-4 py-2 text-xs font-semibold rounded-lg transition
+           {% if tab == 'active' %}bg-white text-indigo-700 shadow-sm{% else %}text-slate-500 hover:text-slate-700{% endif %}">
+            <i class="fas fa-comment-dots mr-1 {% if tab == 'active' %}text-emerald-500{% endif %}"></i>
+            Active
+            <span class="ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold
+                {% if tab == 'active' %}bg-emerald-100 text-emerald-700{% else %}bg-slate-200 text-slate-500{% endif %}">
+                {{ active_count }}
+            </span>
+        </a>
+        <a href="{{ url_for('main.all_chats', tab='resolved') }}"
+           class="px-4 py-2 text-xs font-semibold rounded-lg transition
+           {% if tab == 'resolved' %}bg-white text-indigo-700 shadow-sm{% else %}text-slate-500 hover:text-slate-700{% endif %}">
+            <i class="fas fa-check-circle mr-1 {% if tab == 'resolved' %}text-slate-400{% endif %}"></i>
+            Resolved
+            <span class="ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold
+                {% if tab == 'resolved' %}bg-slate-200 text-slate-600{% else %}bg-slate-200 text-slate-500{% endif %}">
+                {{ resolved_count }}
+            </span>
+        </a>
+    </div>
+
+    <!-- List -->
+    {% if conversations %}
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div class="divide-y divide-slate-100">
+            {% for convo in conversations %}
+            <a href="{{ url_for('main.owner_chat', conversation_id=convo.id) }}"
+               class="flex items-center gap-4 px-5 py-4 hover:bg-slate-50 transition group">
+                <!-- Avatar -->
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 font-bold text-sm
+                    {% if convo.active %}bg-indigo-100 text-indigo-700{% else %}bg-slate-100 text-slate-500{% endif %}">
+                    #{{ convo.id }}
+                </div>
+                <!-- Info -->
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <p class="text-sm font-semibold text-slate-800">
+                            {{ vehicles_map.get(convo.vehicle_id, 'Unknown Vehicle') }}
+                        </p>
+                        {% if convo.active %}
+                        <span class="text-[9px] bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-medium flex-shrink-0">
+                            <span class="inline-block w-1 h-1 bg-emerald-500 rounded-full mr-0.5 animate-pulse"></span> Live
+                        </span>
+                        {% else %}
+                        <span class="text-[9px] bg-slate-100 text-slate-500 border border-slate-200 px-2 py-0.5 rounded-full font-medium flex-shrink-0">
+                            <i class="fas fa-check-circle text-emerald-500 mr-0.5"></i> Resolved
+                        </span>
+                        {% endif %}
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        {% if convo.active %}
+                            Started {{ convo.created_at.strftime('%d %b %Y · %I:%M %p') if convo.created_at else '' }}
+                        {% else %}
+                            Resolved {{ convo.resolved_at.strftime('%d %b %Y · %I:%M %p') if convo.resolved_at else '' }}
+                        {% endif %}
+                    </p>
+                </div>
+                <i class="fas fa-chevron-right text-slate-300 text-xs group-hover:text-indigo-400 transition"></i>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div class="flex items-center justify-center gap-2 mt-6">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('main.all_chats', tab=tab, page=pagination.prev_num) }}"
+           class="px-4 py-2 text-sm bg-white border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-600 transition">
+            <i class="fas fa-chevron-left mr-1"></i> Prev
+        </a>
+        {% endif %}
+        <span class="px-4 py-2 text-sm text-slate-500">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+        {% if pagination.has_next %}
+        <a href="{{ url_for('main.all_chats', tab=tab, page=pagination.next_num) }}"
+           class="px-4 py-2 text-sm bg-white border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-600 transition">
+            Next <i class="fas fa-chevron-right ml-1"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="bg-white border border-slate-200 rounded-xl p-12 text-center">
+        {% if tab == 'resolved' %}
+        <i class="fas fa-check-circle text-4xl text-emerald-200 mb-3 block"></i>
+        <p class="text-sm font-medium text-slate-600">No resolved chats yet</p>
+        <p class="text-xs text-slate-400 mt-1">When you mark a chat as resolved, it moves here.</p>
+        {% else %}
+        <i class="far fa-comments text-4xl text-slate-200 mb-3 block"></i>
+        <p class="text-sm font-medium text-slate-600">No active chats</p>
+        <p class="text-xs text-slate-400 mt-1">When someone scans your QR and chats, it'll appear here.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</main>
+</body>
+</html>

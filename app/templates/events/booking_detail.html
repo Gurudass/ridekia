@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmed · ParkConnect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>body{font-family:'Inter',sans-serif;} @media print{.no-print{display:none!important}}</style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-700">
+<header class="bg-white border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-xl mx-auto px-4 sm:px-6 flex items-center justify-between h-14">
+        <div class="flex items-center gap-3">
+            <a href="{{ url_for('events.my_bookings') }}" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500"><i class="fas fa-arrow-left text-sm"></i></a>
+            <span class="font-bold text-base text-slate-800">Park<span class="text-indigo-600">Connect</span></span>
+        </div>
+        <button onclick="window.print()" class="text-xs text-indigo-600 hover:underline no-print">
+            <i class="fas fa-print mr-1"></i> Print Pass
+        </button>
+    </div>
+</header>
+
+<main class="max-w-xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for c, m in messages %}
+    <div class="mb-4 text-xs font-medium px-4 py-3 rounded-xl border no-print {{ 'bg-emerald-50 text-emerald-700 border-emerald-200' }}">{{ m }}</div>
+    {% endfor %}{% endwith %}
+
+    <!-- Booking Card -->
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-lg overflow-hidden">
+        <!-- Status header -->
+        <div class="{% if booking.status == 'exited' %}bg-slate-700{% elif booking.status == 'entered' %}bg-emerald-600{% elif booking.status == 'cancelled' %}bg-rose-600{% else %}bg-indigo-600{% endif %} px-6 py-5 text-white">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-{% if booking.status == 'confirmed' %}check-circle{% elif booking.status == 'entered' %}car{% elif booking.status == 'exited' %}flag-checkered{% else %}times-circle{% endif %} text-2xl"></i>
+                <div>
+                    <h1 class="text-lg font-extrabold">
+                        {% if booking.status == 'confirmed' %}Booking Confirmed!
+                        {% elif booking.status == 'entered' %}Vehicle Parked
+                        {% elif booking.status == 'exited' %}Session Completed
+                        {% else %}Booking Cancelled{% endif %}
+                    </h1>
+                    <p class="text-white/70 text-xs">Booking #{{ booking.id }} · {{ booking.created_at.strftime('%d %b %Y %H:%M') }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- QR Code section -->
+        {% if booking.status not in ('cancelled', 'exited') %}
+        <div class="flex flex-col items-center py-6 border-b border-slate-100 bg-slate-50">
+            <p class="text-xs text-slate-400 mb-3 font-medium uppercase tracking-widest">Show this at the gate</p>
+            <div id="qrcode" class="bg-white p-3 rounded-xl shadow-sm border border-slate-200"></div>
+            <p class="text-[10px] text-slate-400 mt-3 font-mono">{{ booking.qr_token[:16] }}…</p>
+        </div>
+        <script>
+        new QRCode(document.getElementById("qrcode"), {
+            text: "{{ request.host_url }}gate/verify/{{ booking.qr_token }}",
+            width: 180, height: 180,
+            colorDark: "#1e293b", colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+        </script>
+        {% endif %}
+
+        <!-- Details -->
+        <div class="p-6 space-y-3">
+            {% macro detail(icon, label, value, color='slate') %}
+            <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                <span class="flex items-center gap-2 text-xs text-slate-500"><i class="fas fa-{{ icon }} text-{{ color }}-400 w-4"></i> {{ label }}</span>
+                <span class="text-sm font-semibold text-slate-800">{{ value }}</span>
+            </div>
+            {% endmacro %}
+
+            {{ detail('building', 'Venue', booking.venue.name) }}
+            {{ detail('layer-group', 'Zone', booking.slot.zone.name ~ ' (Floor ' ~ booking.slot.zone.floor ~ ')', 'indigo') }}
+            {{ detail('parking', 'Slot', booking.slot.slot_number, 'indigo') }}
+            {{ detail('car', 'Vehicle', booking.vehicle_number) }}
+            {{ detail('calendar', 'Date', booking.booking_date.strftime('%d %B %Y')) }}
+            {{ detail('clock', 'Duration', booking.booked_hours|int ~ ' hour' ~ ('s' if booking.booked_hours > 1)) }}
+            {{ detail('rupee-sign', 'Base Amount', '₹' ~ booking.base_amount, 'emerald') }}
+            {{ detail('credit-card', 'Payment', booking.payment_mode|capitalize ~ ' · ' ~ booking.payment_status|capitalize) }}
+
+            {% if booking.entry_time %}
+            {{ detail('sign-in-alt', 'Entry', booking.entry_time.strftime('%H:%M, %d %b'), 'emerald') }}
+            {% endif %}
+            {% if booking.exit_time %}
+            {{ detail('sign-out-alt', 'Exit', booking.exit_time.strftime('%H:%M, %d %b'), 'rose') }}
+            {{ detail('clock', 'Actual Duration', booking.duration_hours ~ ' hrs') }}
+            {% endif %}
+            {% if booking.overstay_penalty > 0 %}
+            <div class="flex items-center justify-between py-2 border-b border-rose-50 bg-rose-50 rounded-lg px-2">
+                <span class="flex items-center gap-2 text-xs text-rose-600"><i class="fas fa-exclamation-triangle w-4"></i> Overstay Penalty</span>
+                <span class="text-sm font-bold text-rose-600">₹{{ booking.overstay_penalty }}</span>
+            </div>
+            {% endif %}
+            {% if booking.status == 'exited' %}
+            <div class="flex items-center justify-between py-3 bg-slate-900 rounded-xl px-4">
+                <span class="text-white font-bold">Total Paid</span>
+                <span class="text-white font-extrabold text-lg">₹{{ booking.amount_paid }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Actions -->
+        <div class="px-6 pb-6 flex flex-col gap-3 no-print">
+            <a href="{{ url_for('events.my_bookings') }}" class="block text-center bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm py-3 rounded-xl transition">
+                <i class="fas fa-list mr-1"></i> All My Bookings
+            </a>
+            {% if booking.status == 'confirmed' %}
+            <form action="{{ url_for('events.cancel_booking', booking_id=booking.id) }}" method="POST"
+                  onsubmit="return confirm('Cancel this booking?')">
+                <button type="submit" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold text-sm py-3 rounded-xl transition">
+                    <i class="fas fa-times mr-1"></i> Cancel Booking
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</main>
+</body>
+</html>

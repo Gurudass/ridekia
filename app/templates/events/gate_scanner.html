@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gate Scanner – {{ venue.name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .scan-ring { animation: scanpulse 2s infinite; }
+        @keyframes scanpulse { 0%,100%{box-shadow:0 0 0 0 rgba(99,102,241,.4);} 70%{box-shadow:0 0 0 16px rgba(99,102,241,0);} }
+    </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex flex-col">
+
+<header class="border-b border-slate-700 px-4 sm:px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+        <a href="{{ url_for('events.organizer_dashboard') }}" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-700 text-slate-400"><i class="fas fa-arrow-left text-sm"></i></a>
+        <div>
+            <p class="font-extrabold text-sm">Gate Scanner</p>
+            <p class="text-[10px] text-slate-400">{{ venue.name }}</p>
+        </div>
+    </div>
+    <a href="{{ url_for('events.live_dashboard', venue_id=venue.id) }}"
+       class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+        <i class="fas fa-chart-bar mr-1"></i> Live
+    </a>
+</header>
+
+<main class="flex-1 flex flex-col items-center justify-center px-4 py-10 text-center">
+
+    <!-- Scanner icon -->
+    <div class="w-24 h-24 bg-indigo-600 rounded-3xl flex items-center justify-center mb-6 scan-ring">
+        <i class="fas fa-qrcode text-4xl"></i>
+    </div>
+
+    <h1 class="text-2xl font-extrabold mb-2">Scan Booking QR</h1>
+    <p class="text-slate-400 text-sm max-w-xs mb-8">
+        Enter the booking token from the user's QR screen, or have them open their booking QR for you to scan with a QR reader device.
+    </p>
+
+    <!-- Manual token entry -->
+    <div class="w-full max-w-sm">
+        <form action="" method="GET" class="space-y-3">
+            <div class="relative">
+                <i class="fas fa-ticket-alt absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                <input type="text" id="tokenInput" placeholder="Paste or type QR token…"
+                       class="w-full pl-11 pr-4 py-4 text-sm bg-slate-800 border border-slate-600 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-white placeholder-slate-500 font-mono">
+            </div>
+            <button type="button" onclick="goVerify()"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl transition flex items-center justify-center gap-2">
+                <i class="fas fa-search"></i> Look up Booking
+            </button>
+        </form>
+
+        <div class="mt-6 bg-slate-800 border border-slate-700 rounded-2xl p-4 text-left">
+            <p class="text-xs font-bold text-slate-300 mb-3">Quick recent bookings at this venue:</p>
+            {% set recent = venue.venue_bookings|sort(attribute='created_at', reverse=True) %}
+            {% if recent %}
+            <div class="space-y-2">
+                {% for b in recent[:5] %}
+                <a href="{{ url_for('events.verify_qr', qr_token=b.qr_token) }}"
+                   class="flex items-center justify-between bg-slate-700 hover:bg-slate-600 rounded-xl px-3 py-2.5 transition">
+                    <div>
+                        <p class="text-xs font-bold">{{ b.vehicle_number }}</p>
+                        <p class="text-[10px] text-slate-400">{{ b.slot.slot_number }} · {{ b.booked_hours|int }}h</p>
+                    </div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full
+                        {{ 'bg-amber-500/20 text-amber-400' if b.status=='confirmed' else
+                           ('bg-emerald-500/20 text-emerald-400' if b.status=='entered' else
+                            'bg-slate-500/20 text-slate-400') }}">
+                        {{ b.status|capitalize }}
+                    </span>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-xs text-slate-500">No bookings yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</main>
+
+<script>
+function goVerify() {
+    const token = document.getElementById('tokenInput').value.trim();
+    if (token) window.location.href = '/gate/verify/' + token;
+    else alert('Please enter a booking token');
+}
+document.getElementById('tokenInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') goVerify();
+});
+</script>
+</body>
+</html>

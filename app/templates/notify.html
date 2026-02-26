@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkConnect · contact vehicle owner</title>
+    <!-- Tailwind + Inter + Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f8fafc; }
+        .glass-header { background: rgba(255,255,255,0.8); backdrop-filter: blur(12px); }
+
+        /* ── Choice Modal ── */
+        #choice-modal {
+            display: none;
+            position: fixed; inset: 0; z-index: 50;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(6px);
+            align-items: center; justify-content: center;
+            animation: fadeIn .2s ease;
+        }
+        #choice-modal.open { display: flex; }
+
+        @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        #choice-card { animation: slideUp .28s cubic-bezier(.34,1.35,.64,1); }
+
+        /* ── Success pulse ring ── */
+        .pulse-ring {
+            animation: pulse-ring 1.4s ease-out infinite;
+        }
+        @keyframes pulse-ring {
+            0%   { box-shadow: 0 0 0 0   rgba(34,197,94,.45); }
+            70%  { box-shadow: 0 0 0 16px rgba(34,197,94,0);  }
+            100% { box-shadow: 0 0 0 0   rgba(34,197,94,0);   }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 to-indigo-50/30 antialiased">
+
+    <!-- ===== HEADER ===== -->
+    <header class="glass-header border-b border-slate-200/60 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-2">
+                    <span class="flex h-9 w-9 bg-indigo-600 rounded-xl items-center justify-center shadow-md shadow-indigo-200">
+                        <i class="fas fa-parking text-white text-lg"></i>
+                    </span>
+                    <span class="font-bold text-xl text-slate-800 tracking-tight">Park<span class="text-indigo-600">Connect</span></span>
+                </div>
+                <div class="text-sm text-slate-500 hidden sm:block">
+                    <i class="far fa-comment-dots mr-1"></i> vehicle contact
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== MAIN ===== -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6 lg:p-8">
+        <div class="w-full max-w-lg">
+
+            <!-- subtle badge -->
+            <div class="text-center mb-3">
+                <span class="inline-flex items-center gap-1.5 bg-white/70 backdrop-blur-sm text-indigo-600 text-xs font-medium px-3 py-1 rounded-full border border-indigo-200 shadow-sm">
+                    <i class="fas fa-shield-alt text-indigo-500"></i> anonymous · secure
+                </span>
+            </div>
+
+            <!-- main card -->
+            <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                <!-- header accent -->
+                <div class="h-2 bg-gradient-to-r from-indigo-400 to-indigo-600"></div>
+
+                <div class="p-6 sm:p-8">
+                    <!-- title + vehicle info -->
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 bg-indigo-100 rounded-2xl flex items-center justify-center text-indigo-600 text-xl">
+                            <i class="fas fa-car-side"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Contact vehicle owner</h2>
+                            <p class="text-sm text-slate-500 flex items-center gap-1 mt-0.5">
+                                <i class="fas fa-hashtag text-indigo-400 text-xs"></i>
+                                <span class="font-mono font-medium">{{ vehicle.vehicle_number }}</span>
+                                <span class="mx-1.5 w-1 h-1 bg-slate-300 rounded-full"></span>
+                                <span><i class="far fa-clock text-indigo-400 text-xs mr-1"></i>response within minutes</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- info box -->
+                    <div class="bg-slate-50/80 rounded-xl p-4 border border-slate-200/70 mb-6 flex items-center gap-3 text-sm">
+                        <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center text-indigo-600">
+                            <i class="fas fa-info"></i>
+                        </div>
+                        <div class="text-slate-600">
+                            Your message will be sent instantly to the owner of <span class="font-semibold text-slate-800">{{ vehicle.vehicle_number }}</span>.
+                            They'll receive your selected issue via push notification and SMS.
+                        </div>
+                    </div>
+
+                    <!-- ── FORM (hidden after notification is sent) ── -->
+                    {% if not notification_sent %}
+                    <form method="POST" class="space-y-6">
+                        <!-- issue type dropdown -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2 flex items-center gap-1.5">
+                                <i class="fas fa-exclamation-triangle text-amber-500 text-xs"></i>
+                                <span>Select issue type</span>
+                            </label>
+                            <div class="relative">
+                                <select name="issue_type" required
+                                    class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400 transition shadow-sm">
+                                    <option value="" disabled selected>– choose an option –</option>
+                                    <option value="Blocking Driveway">🚗 Blocking driveway</option>
+                                    <option value="Blocking Vehicle">🚙 Blocking another vehicle</option>
+                                    <option value="Lights On">💡 Lights left on</option>
+                                    <option value="Emergency">🆘 Emergency</option>
+                                    <option value="Other">❓ Other</option>
+                                </select>
+                                <!-- custom dropdown arrow -->
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-400">
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-2 flex items-center gap-1">
+                                <i class="fas fa-lock"></i> your identity stays private
+                            </p>
+                        </div>
+
+                        <!-- action buttons -->
+                        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                            <button type="submit"
+                                class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-4 rounded-xl shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2 text-base">
+                                <i class="fas fa-paper-plane"></i> Notify owner
+                            </button>
+                            <a href="#" class="flex-1 sm:flex-none bg-white hover:bg-slate-50 text-slate-700 font-semibold px-6 py-4 rounded-xl border border-slate-200 shadow-sm transition flex items-center justify-center gap-2 text-base">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+
+                        <!-- trust microcopy -->
+                        <div class="text-center text-xs text-slate-400 border-t border-slate-100 pt-4 mt-2">
+                            <i class="fas fa-check-circle text-emerald-500 mr-1"></i>
+                            owner will receive your request immediately · no phone number shared
+                        </div>
+                    </form>
+
+                    {% else %}
+                    <!-- ── NOTIFICATION SENT CONFIRMATION ── -->
+                    <div class="text-center py-4 space-y-3">
+                        <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto pulse-ring">
+                            <i class="fas fa-check text-emerald-500 text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800">Notification sent!</h3>
+                        <p class="text-sm text-slate-500 max-w-xs mx-auto">
+                            The owner of <span class="font-semibold text-slate-700">{{ vehicle.vehicle_number }}</span> has been notified.
+                            Choose how you'd like to follow up:
+                        </p>
+                        <!-- choice buttons trigger the modal -->
+                        <div class="flex flex-col sm:flex-row gap-3 pt-2 justify-center">
+                            <button onclick="openChoiceModal()"
+                                class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-4 rounded-xl shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2 text-base">
+                                <i class="fas fa-ellipsis-h"></i> What to do next?
+                            </button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- back link -->
+            <div class="text-center mt-6">
+                <a href="#" class="text-sm text-slate-400 hover:text-indigo-600 transition">
+                    <i class="fas fa-arrow-left mr-1"></i> back to vehicle overview
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="border-t border-slate-200/70 py-6 text-xs text-slate-400 text-center">
+        <div class="max-w-7xl mx-auto px-4">
+            © 2025 ParkConnect. All rights reserved.
+            <span class="mx-2">·</span>
+            <a href="#" class="hover:text-indigo-600">Privacy</a>
+            <span class="mx-2">·</span>
+            <a href="#" class="hover:text-indigo-600">Terms</a>
+        </div>
+    </footer>
+
+    <!-- ============================================================
+         CHOICE MODAL  – Call  vs  Chat
+         ============================================================ -->
+    {% if notification_sent %}
+    <div id="choice-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div id="choice-card"
+             class="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm mx-4 overflow-hidden">
+
+            <!-- top accent -->
+            <div class="h-1.5 bg-gradient-to-r from-indigo-400 to-indigo-600"></div>
+
+            <div class="p-6 sm:p-8 text-center">
+
+                <!-- icon -->
+                <div class="w-14 h-14 bg-indigo-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-bell text-indigo-600 text-2xl"></i>
+                </div>
+
+                <h2 id="modal-title" class="text-xl font-bold text-slate-800 mb-1">How do you want to connect?</h2>
+                <p class="text-sm text-slate-500 mb-6">
+                    Your notification was delivered. Pick the fastest way to reach the owner.
+                </p>
+
+                <!-- ── OPTION 1: CALL ── -->
+                <a id="call-btn"
+                   href="{% if owner_phone %}tel:{{ owner_phone }}{% else %}#{% endif %}"
+                   class="group flex items-center gap-4 w-full p-4 rounded-xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 hover:border-emerald-400 transition mb-3 text-left">
+                    <div class="w-11 h-11 bg-emerald-500 group-hover:bg-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0 transition shadow-md shadow-emerald-200">
+                        <i class="fas fa-phone text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-slate-800 text-sm leading-tight">Request a call</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Opens dialer with the owner's number</p>
+                    </div>
+                    <i class="fas fa-chevron-right text-slate-400 text-xs group-hover:text-emerald-600 transition"></i>
+                </a>
+
+                <!-- ── OPTION 2: CHAT ── -->
+                <a href="{{ url_for('main.chat', conversation_id=conversation_id) }}"
+                   class="group flex items-center gap-4 w-full p-4 rounded-xl border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 hover:border-indigo-400 transition text-left">
+                    <div class="w-11 h-11 bg-indigo-600 group-hover:bg-indigo-700 rounded-xl flex items-center justify-center flex-shrink-0 transition shadow-md shadow-indigo-200">
+                        <i class="fas fa-comment-dots text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-slate-800 text-sm leading-tight">Continue with chat</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Chat anonymously with the owner</p>
+                    </div>
+                    <i class="fas fa-chevron-right text-slate-400 text-xs group-hover:text-indigo-600 transition"></i>
+                </a>
+
+                <!-- dismiss -->
+                <button onclick="closeChoiceModal()"
+                    class="mt-5 text-xs text-slate-400 hover:text-slate-600 transition underline underline-offset-2">
+                    Dismiss · I'll wait for their response
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('choice-modal');
+
+        function openChoiceModal() {
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeChoiceModal() {
+            modal.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        // Close when clicking the backdrop
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) closeChoiceModal();
+        });
+
+        // Auto-open the modal right after the notification is sent
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(openChoiceModal, 600);   // slight delay so the "sent" UI is visible first
+        });
+
+        {% if not owner_phone %}
+        // If no phone number registered, show friendly message on call click
+        document.getElementById('call-btn').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert("The owner hasn't added a phone number yet. Please use the chat option.");
+        });
+        {% endif %}
+    </script>
+    {% endif %}
+
+</body>
+</html>

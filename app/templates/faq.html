@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkConnect · FAQ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height .35s ease, padding .2s ease; }
+        .faq-item.open .faq-answer { max-height: 500px; }
+        .faq-item.open .faq-chevron { transform: rotate(180deg); }
+        .faq-chevron { transition: transform .25s ease; }
+        .tab-btn.active { background: #fff; color: #4f46e5; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-700 min-h-screen">
+
+<header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between h-14">
+            <div class="flex items-center gap-3">
+                <a href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.home') }}"
+                   class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 transition">
+                    <i class="fas fa-arrow-left text-sm"></i>
+                </a>
+                <div class="flex items-center gap-2">
+                    <span class="flex h-8 w-8 bg-indigo-600 rounded-lg items-center justify-center shadow-sm">
+                        <i class="fas fa-parking text-white text-sm"></i>
+                    </span>
+                    <span class="font-bold text-base text-slate-800">Park<span class="text-indigo-600">Connect</span></span>
+                </div>
+            </div>
+            <a href="mailto:support@parkconnect.app" class="text-xs text-indigo-600 hover:underline hidden sm:block">
+                <i class="fas fa-headset mr-1"></i> Still need help? Email us
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- HERO -->
+<div class="bg-gradient-to-br from-violet-600 to-purple-800 text-white py-14 px-4">
+    <div class="max-w-3xl mx-auto text-center">
+        <div class="inline-flex items-center justify-center w-14 h-14 bg-white/10 rounded-2xl mb-4">
+            <i class="fas fa-question-circle text-2xl"></i>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold mb-3">Frequently Asked Questions</h1>
+        <p class="text-purple-200 text-sm mb-6 max-w-md mx-auto">
+            Everything you need to know about ParkConnect. Can't find your answer? We're just an email away.
+        </p>
+        <!-- Search -->
+        <div class="relative max-w-sm mx-auto">
+            <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input type="text" id="faqSearch" placeholder="Search questions…"
+                   class="w-full pl-10 pr-4 py-3 text-sm bg-white text-slate-700 rounded-xl border-0 focus:ring-2 focus:ring-purple-300 focus:outline-none shadow-lg">
+        </div>
+    </div>
+</div>
+
+<main class="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+
+    <!-- Category tabs -->
+    <div class="flex gap-1 bg-slate-100 p-1 rounded-xl mb-7 overflow-x-auto">
+        {% for cat in ['All', 'Getting Started', 'Privacy & Safety', 'Pricing', 'Technical'] %}
+        <button onclick="filterFAQ('{{ cat }}')"
+                class="tab-btn whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-lg text-slate-500 transition {{ 'active' if cat == 'All' else '' }}"
+                data-cat="{{ cat }}">
+            {{ cat }}
+        </button>
+        {% endfor %}
+    </div>
+
+    <!-- FAQ items -->
+    <div class="space-y-2" id="faqList">
+
+        {% set faqs = [
+            ('Getting Started', 'What is ParkConnect?',
+             'ParkConnect is a QR-based vehicle communication platform. Vehicle owners register their car, generate a unique QR code sticker, and place it on their windscreen. If someone needs to reach you — say, you\'ve accidentally blocked their car — they scan the QR and can send you an anonymous message or request a call, without ever seeing your phone number.'),
+            ('Getting Started', 'How do I get started as a vehicle owner?',
+             'Simply create a free account, add your vehicle registration number, and download or copy your unique QR link. Print the QR code and stick it on your windscreen or dashboard. You\'re done — you\'ll now receive instant notifications whenever someone scans it.'),
+            ('Getting Started', 'Do I need to install an app?',
+             'No! ParkConnect is entirely web-based. Vehicle owners manage everything from their browser dashboard. Scanners (people who need to reach you) just scan the QR with their phone camera — no app download required for either side.'),
+            ('Getting Started', 'What happens when someone scans my QR?',
+             'The scanner is taken to a notification page where they select the type of issue (Blocking, Lights On, Emergency, etc.). They can then choose to send you a push notification and/or start an anonymous chat. You\'ll see the notification on your dashboard immediately if you\'re logged in.'),
+            ('Privacy & Safety', 'Is my phone number shared with the scanner?',
+             'No, never. Your phone number is only used if YOU initiate the "Request a call" feature from the notify page, and even then the call is placed directly from the scanner\'s phone dialler — ParkConnect never relays or logs your number in the chat.'),
+            ('Privacy & Safety', 'Is the scanner anonymous?',
+             'Yes, completely. Scanners do not need to create an account, provide a name, or share any personal information. The platform is designed so that owners cannot identify who scanned their QR.'),
+            ('Privacy & Safety', 'Can someone abuse the QR code to spam me?',
+             'Each QR code has rate limiting — a maximum number of notifications that can be sent per hour. If we detect unusual activity (e.g., the same code being triggered hundreds of times), the notifications are throttled and we alert you. You can also temporarily disable your QR from your dashboard.'),
+            ('Privacy & Safety', 'Can I see who sent me a message?',
+             'No. This is intentional. The system is built on anonymity so that people feel safe reaching out without fear of confrontation. You will know the type of issue and can chat back, but you won\'t know the scanner\'s identity.'),
+            ('Pricing', 'Is ParkConnect really free?',
+             'Yes — the Free plan is genuinely free, forever, for individuals with up to 2 vehicles. It includes all core features: QR generation, anonymous chat, notifications, and issue resolve flow. No credit card required.'),
+            ('Pricing', 'What does the Pro plan add?',
+             'The Pro plan (₹99/month) adds up to 10 vehicles, SMS alerts directly to your phone, QR code PDF downloads, priority customer support, and basic analytics showing how many times each QR was scanned.'),
+            ('Pricing', 'Is there a free trial for Pro?',
+             'Yes — you get a 7-day free trial when you upgrade to Pro. No charges during the trial. You can cancel before the trial ends with no fees.'),
+            ('Pricing', 'Can I cancel my subscription anytime?',
+             'Absolutely. You can cancel your subscription from your profile settings at any time. Your plan will remain active until the end of the billing period, after which it reverts to the Free tier.'),
+            ('Technical', 'What QR code format does ParkConnect use?',
+             'We generate standard QR codes that link to your unique ParkConnect notification URL. Any phone camera (iOS or Android) can scan it — no QR reader app needed.'),
+            ('Technical', 'What if the owner doesn\'t respond?',
+             'ParkConnect is a best-effort communication tool. We cannot guarantee that the owner will see or respond to notifications in time. For genuine emergencies involving a vehicle (e.g., it\'s on fire), always contact emergency services first.'),
+            ('Technical', 'Does the chat work in real time?',
+             'The scanner\'s chat page refreshes every 5 seconds automatically, so replies appear quickly without manual refresh. The owner side also updates when new messages arrive. Full WebSocket real-time chat is on our roadmap for the Pro plan.'),
+            ('Technical', 'What browsers does ParkConnect support?',
+             'ParkConnect works on all modern browsers — Chrome, Safari, Firefox, Edge — on both mobile and desktop. We recommend using a Chromium-based browser for the best experience.'),
+        ] %}
+
+        {% for cat, q, a in faqs %}
+        <div class="faq-item bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm" data-cat="{{ cat }}" data-q="{{ q|lower }}">
+            <button onclick="toggleFAQ(this.parentElement)"
+                    class="w-full flex items-center justify-between px-5 py-4 text-left gap-3">
+                <div class="flex items-start gap-3">
+                    <span class="mt-0.5 w-5 h-5 rounded-lg bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-question text-indigo-500 text-[9px]"></i>
+                    </span>
+                    <span class="text-sm font-semibold text-slate-800">{{ q }}</span>
+                </div>
+                <i class="fas fa-chevron-down text-slate-400 text-xs faq-chevron flex-shrink-0"></i>
+            </button>
+            <div class="faq-answer">
+                <div class="px-5 pb-4 pl-14 text-sm text-slate-600 leading-relaxed">{{ a }}</div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- No results -->
+        <div id="noResults" class="hidden text-center py-12 text-slate-400">
+            <i class="fas fa-search text-3xl mb-3 block"></i>
+            <p class="text-sm font-medium">No questions found</p>
+            <p class="text-xs mt-1">Try different search terms or <a href="mailto:support@parkconnect.app" class="text-indigo-600 hover:underline">contact us</a></p>
+        </div>
+    </div>
+
+    <!-- Still need help -->
+    <div class="mt-10 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-7 text-white text-center">
+        <i class="fas fa-headset text-3xl mb-3 block opacity-80"></i>
+        <h3 class="text-base font-bold mb-1">Didn't find your answer?</h3>
+        <p class="text-indigo-200 text-xs mb-4">Our support team usually responds within one business day.</p>
+        <a href="mailto:support@parkconnect.app"
+           class="inline-flex items-center gap-2 bg-white text-indigo-700 font-semibold text-sm px-6 py-2.5 rounded-xl shadow hover:bg-indigo-50 transition">
+            <i class="fas fa-envelope"></i> Email support
+        </a>
+    </div>
+</main>
+
+{% include 'partials/legal_footer.html' %}
+
+<script>
+function toggleFAQ(el) {
+    const isOpen = el.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!isOpen) el.classList.add('open');
+}
+
+function filterFAQ(cat) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+    let visible = 0;
+    document.querySelectorAll('.faq-item').forEach(item => {
+        const show = cat === 'All' || item.dataset.cat === cat;
+        item.classList.toggle('hidden', !show);
+        if (show) visible++;
+    });
+    document.getElementById('noResults').classList.toggle('hidden', visible > 0);
+}
+
+document.getElementById('faqSearch').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    let visible = 0;
+    document.querySelectorAll('.faq-item').forEach(item => {
+        const match = item.dataset.q.includes(q);
+        item.classList.toggle('hidden', !match);
+        if (match) visible++;
+    });
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === 'All'));
+    document.getElementById('noResults').classList.toggle('hidden', visible > 0);
+});
+</script>
+</body>
+</html>

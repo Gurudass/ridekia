@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkConnect · Privacy Policy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .prose h2 { font-size: 1.1rem; font-weight: 700; color: #1e293b; margin-top: 2rem; margin-bottom: .5rem; display: flex; align-items: center; gap: .5rem; }
+        .prose h3 { font-size: .95rem; font-weight: 600; color: #334155; margin-top: 1.25rem; margin-bottom: .35rem; }
+        .prose p  { font-size: .875rem; color: #475569; line-height: 1.75; margin-bottom: .75rem; }
+        .prose ul { list-style: none; padding: 0; margin-bottom: .75rem; }
+        .prose ul li { font-size: .875rem; color: #475569; line-height: 1.75; padding-left: 1.4rem; position: relative; }
+        .prose ul li::before { content: "•"; position: absolute; left: .4rem; color: #6366f1; font-weight: 700; }
+        .toc-link { display: block; font-size: .8rem; color: #64748b; padding: .3rem .75rem; border-radius: .5rem; transition: all .15s; border-left: 2px solid transparent; }
+        .toc-link:hover, .toc-link.active { background: #eef2ff; color: #4f46e5; border-left-color: #6366f1; }
+        .toc-link.active { font-weight: 600; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-700 min-h-screen">
+
+<header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between h-14">
+            <div class="flex items-center gap-3">
+                <a href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.home') }}"
+                   class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 transition">
+                    <i class="fas fa-arrow-left text-sm"></i>
+                </a>
+                <div class="flex items-center gap-2">
+                    <span class="flex h-8 w-8 bg-indigo-600 rounded-lg items-center justify-center shadow-sm">
+                        <i class="fas fa-parking text-white text-sm"></i>
+                    </span>
+                    <span class="font-bold text-base text-slate-800">Park<span class="text-indigo-600">Connect</span></span>
+                </div>
+            </div>
+            <span class="text-xs text-slate-400 hidden sm:block">Last updated: February 2025</span>
+        </div>
+    </div>
+</header>
+
+<div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white py-12 px-4">
+    <div class="max-w-3xl mx-auto text-center">
+        <div class="inline-flex items-center justify-center w-14 h-14 bg-white/10 rounded-2xl mb-4">
+            <i class="fas fa-shield-alt text-2xl"></i>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold mb-2">Privacy Policy</h1>
+        <p class="text-emerald-100 text-sm max-w-xl mx-auto">
+            We believe privacy is a right, not a feature. This policy explains exactly what data we collect, why, and how we protect it.
+        </p>
+    </div>
+</div>
+
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex gap-8">
+    <aside class="hidden lg:block w-56 flex-shrink-0">
+        <div class="sticky top-20 bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-3">Contents</p>
+            <nav class="space-y-0.5" id="toc">
+                <a href="#overview"     class="toc-link">1. Overview</a>
+                <a href="#collect"      class="toc-link">2. Data We Collect</a>
+                <a href="#use"          class="toc-link">3. How We Use Data</a>
+                <a href="#share"        class="toc-link">4. Data Sharing</a>
+                <a href="#anonymity"    class="toc-link">5. Anonymity</a>
+                <a href="#retention"    class="toc-link">6. Data Retention</a>
+                <a href="#security"     class="toc-link">7. Security</a>
+                <a href="#rights"       class="toc-link">8. Your Rights</a>
+                <a href="#cookies"      class="toc-link">9. Cookies</a>
+                <a href="#children"     class="toc-link">10. Children</a>
+                <a href="#contact"      class="toc-link">11. Contact</a>
+            </nav>
+        </div>
+    </aside>
+
+    <main class="flex-1 min-w-0">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-7 sm:p-10 prose">
+
+            <!-- Highlights row -->
+            <div class="not-prose grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center">
+                    <i class="fas fa-user-secret text-emerald-500 text-xl mb-2 block"></i>
+                    <p class="text-xs font-semibold text-emerald-800">Anonymity Guaranteed</p>
+                    <p class="text-[10px] text-emerald-600 mt-1">Scanners are never identified to owners</p>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 text-center">
+                    <i class="fas fa-ban text-indigo-500 text-xl mb-2 block"></i>
+                    <p class="text-xs font-semibold text-indigo-800">No Ad Tracking</p>
+                    <p class="text-[10px] text-indigo-600 mt-1">We don't sell your data to advertisers</p>
+                </div>
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center">
+                    <i class="fas fa-trash-alt text-blue-500 text-xl mb-2 block"></i>
+                    <p class="text-xs font-semibold text-blue-800">You Control Your Data</p>
+                    <p class="text-[10px] text-blue-600 mt-1">Delete your account and data anytime</p>
+                </div>
+            </div>
+
+            <section id="overview">
+                <h2><i class="fas fa-eye text-emerald-400 text-sm"></i> 1. Overview</h2>
+                <p>ParkConnect ("we", "us") is committed to protecting your privacy. This Privacy Policy describes how we handle information in connection with the ParkConnect service. We operate under applicable Indian data protection laws and follow global best practices.</p>
+            </section>
+
+            <section id="collect">
+                <h2><i class="fas fa-database text-emerald-400 text-sm"></i> 2. Data We Collect</h2>
+                <h3>2.1 Account Holders (Vehicle Owners)</h3>
+                <ul>
+                    <li>Full name and email address (required for account creation)</li>
+                    <li>Phone number (optional, used for the "Call Owner" feature)</li>
+                    <li>Vehicle registration numbers you register</li>
+                    <li>Chat message history between you and visitors</li>
+                    <li>Notification history (type of issue, timestamp)</li>
+                </ul>
+                <h3>2.2 Visitors (QR Code Scanners)</h3>
+                <ul>
+                    <li>No personally identifiable information is collected</li>
+                    <li>Messages you send through the chat (anonymous)</li>
+                    <li>General device type (for rendering the web page)</li>
+                </ul>
+                <h3>2.3 Automatically Collected</h3>
+                <ul>
+                    <li>Server logs (IP addresses, access times) — retained for 30 days for security</li>
+                    <li>Session cookies for keeping you logged in</li>
+                </ul>
+            </section>
+
+            <section id="use">
+                <h2><i class="fas fa-cogs text-emerald-400 text-sm"></i> 3. How We Use Data</h2>
+                <p>We use your information only for:</p>
+                <ul>
+                    <li>Providing and improving the ParkConnect service</li>
+                    <li>Sending notifications to vehicle owners when their QR is scanned</li>
+                    <li>Enabling anonymous chat between visitors and owners</li>
+                    <li>Maintaining account security and preventing abuse</li>
+                    <li>Complying with legal obligations</li>
+                </ul>
+                <p>We do <strong>not</strong> use your data for targeted advertising, profiling, or sale to third parties.</p>
+            </section>
+
+            <section id="share">
+                <h2><i class="fas fa-share-alt text-emerald-400 text-sm"></i> 4. Data Sharing</h2>
+                <p>We do not sell, rent, or trade your personal information. We may share data only in these limited circumstances:</p>
+                <ul>
+                    <li><strong>Service providers:</strong> Third-party vendors who assist us in operating the platform (e.g., hosting providers), bound by confidentiality agreements</li>
+                    <li><strong>Legal requirements:</strong> If required by law, court order, or government authority</li>
+                    <li><strong>Safety:</strong> To prevent fraud, abuse, or imminent physical harm</li>
+                </ul>
+            </section>
+
+            <section id="anonymity">
+                <h2><i class="fas fa-user-secret text-emerald-400 text-sm"></i> 5. Anonymity of Scanners</h2>
+                <p>Protecting scanner anonymity is central to our product. We commit to:</p>
+                <ul>
+                    <li>Never revealing scanner phone numbers, emails, or names to vehicle owners</li>
+                    <li>Never logging scanner device identifiers in a way linkable to owners</li>
+                    <li>Stripping identifying metadata from scanner messages before delivery</li>
+                </ul>
+                <p>If you use the "Request a Call" feature, you voluntarily initiate a phone call from your own device. ParkConnect facilitates this; we do not relay your number — your phone's native dialler handles the call.</p>
+            </section>
+
+            <section id="retention">
+                <h2><i class="fas fa-clock text-emerald-400 text-sm"></i> 6. Data Retention</h2>
+                <ul>
+                    <li><strong>Account data:</strong> Retained until you delete your account</li>
+                    <li><strong>Chat messages:</strong> Retained for 90 days after a conversation is resolved, then deleted</li>
+                    <li><strong>Notifications:</strong> Retained for 1 year, then auto-deleted</li>
+                    <li><strong>Server logs:</strong> Deleted after 30 days</li>
+                </ul>
+            </section>
+
+            <section id="security">
+                <h2><i class="fas fa-lock text-emerald-400 text-sm"></i> 7. Security</h2>
+                <p>We protect your data using:</p>
+                <ul>
+                    <li>Password hashing using bcrypt (industry-standard, salted)</li>
+                    <li>HTTPS encryption for all data in transit</li>
+                    <li>Regular security reviews and access controls</li>
+                </ul>
+                <p>No system is 100% secure. In the event of a data breach affecting you, we will notify you within 72 hours as required by applicable law.</p>
+            </section>
+
+            <section id="rights">
+                <h2><i class="fas fa-hand-paper text-emerald-400 text-sm"></i> 8. Your Rights</h2>
+                <p>You have the right to:</p>
+                <ul>
+                    <li><strong>Access:</strong> Request a copy of the personal data we hold about you</li>
+                    <li><strong>Rectification:</strong> Update incorrect data via your profile page</li>
+                    <li><strong>Deletion:</strong> Delete your account and all associated data</li>
+                    <li><strong>Portability:</strong> Request your data in a machine-readable format</li>
+                </ul>
+                <p>To exercise any of these rights, email us at <strong>privacy@parkconnect.app</strong>.</p>
+            </section>
+
+            <section id="cookies">
+                <h2><i class="fas fa-cookie-bite text-emerald-400 text-sm"></i> 9. Cookies</h2>
+                <p>We use minimal, essential cookies only. See our <a href="{{ url_for('main.cookies') }}" class="text-indigo-600 hover:underline">Cookies Policy</a> for full details.</p>
+            </section>
+
+            <section id="children">
+                <h2><i class="fas fa-child text-emerald-400 text-sm"></i> 10. Children's Privacy</h2>
+                <p>ParkConnect is not directed at children under the age of 13. We do not knowingly collect personal information from children. If you believe a child has provided us with personal information, contact us immediately.</p>
+            </section>
+
+            <section id="contact">
+                <h2><i class="fas fa-envelope text-emerald-400 text-sm"></i> 11. Contact Us</h2>
+                <div class="not-prose bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                    <p class="text-sm text-slate-600 flex items-center gap-2"><i class="fas fa-envelope text-emerald-500 w-4"></i> privacy@parkconnect.app</p>
+                    <p class="text-sm text-slate-600 flex items-center gap-2"><i class="fas fa-map-marker-alt text-emerald-500 w-4"></i> Bangalore, Karnataka, India</p>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+{% include 'partials/legal_footer.html' %}
+
+<script>
+const sections = document.querySelectorAll('section[id]');
+const tocLinks = document.querySelectorAll('.toc-link');
+window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.id; });
+    tocLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + current));
+});
+</script>
+</body>
+</html>

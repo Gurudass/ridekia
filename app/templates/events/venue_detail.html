@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ venue.name }} · ParkConnect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-slate-50 text-slate-700 min-h-screen">
+
+<header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between h-14">
+            <div class="flex items-center gap-3">
+                <a href="{{ url_for('events.browse') }}" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 transition">
+                    <i class="fas fa-arrow-left text-sm"></i>
+                </a>
+                <div class="flex items-center gap-2">
+                    <span class="flex h-8 w-8 bg-indigo-600 rounded-lg items-center justify-center shadow-sm">
+                        <i class="fas fa-parking text-white text-sm"></i>
+                    </span>
+                    <span class="font-bold text-base text-slate-800">Park<span class="text-indigo-600">Connect</span></span>
+                </div>
+            </div>
+            <a href="{{ url_for('events.my_bookings') }}" class="text-xs text-indigo-600 hover:underline">
+                <i class="fas fa-ticket-alt mr-1"></i>My Bookings
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- VENUE HERO -->
+<div class="bg-gradient-to-br from-slate-900 to-indigo-900 text-white py-10 px-4">
+    <div class="max-w-5xl mx-auto">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center flex-shrink-0 text-3xl">
+                {% set icons = {'mall':'🏬','stadium':'🏟️','it_park':'🏢','religious':'🕌','event':'🎪'} %}
+                {{ icons.get(venue.venue_type, '🅿️') }}
+            </div>
+            <div class="flex-1">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                    <h1 class="text-2xl font-extrabold">{{ venue.name }}</h1>
+                    <span class="bg-{{ 'emerald' if venue.total_available > 0 else 'rose' }}-500/90 text-white text-xs font-bold px-3 py-1 rounded-full">
+                        {{ '✅ Spots Available' if venue.total_available > 0 else '❌ Full' }}
+                    </span>
+                </div>
+                {% if venue.event_name %}
+                <p class="text-indigo-200 text-sm"><i class="fas fa-star text-yellow-400 mr-1"></i>{{ venue.event_name }}</p>
+                {% endif %}
+                <div class="flex flex-wrap gap-4 mt-2 text-indigo-300 text-xs">
+                    {% if venue.address %}<span><i class="fas fa-map-marker-alt mr-1"></i>{{ venue.address }}, {{ venue.city }}</span>{% endif %}
+                    {% if venue.event_date %}<span><i class="fas fa-calendar mr-1"></i>{{ venue.event_date.strftime('%d %B %Y') }}</span>{% endif %}
+                </div>
+            </div>
+            <!-- Stats -->
+            <div class="flex gap-4 flex-shrink-0">
+                <div class="text-center">
+                    <p class="text-2xl font-extrabold text-emerald-400">{{ venue.total_available }}</p>
+                    <p class="text-[10px] text-slate-400">Available</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-2xl font-extrabold">{{ venue.total_capacity }}</p>
+                    <p class="text-[10px] text-slate-400">Total</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-2xl font-extrabold text-amber-400">{{ venue.occupancy_pct }}%</p>
+                    <p class="text-[10px] text-slate-400">Occupied</p>
+                </div>
+            </div>
+        </div>
+        {% if venue.description %}
+        <p class="text-slate-300 text-sm mt-4 max-w-2xl">{{ venue.description }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, msg in messages %}
+    <div class="mb-4 flex items-center gap-2 text-xs font-medium px-4 py-3 rounded-xl border
+        {{ 'bg-red-50 text-red-700 border-red-200' if category == 'error' else 'bg-emerald-50 text-emerald-700 border-emerald-200' }}">
+        <i class="fas fa-{{ 'exclamation-circle' if category == 'error' else 'check-circle' }}"></i> {{ msg }}
+    </div>
+    {% endfor %}
+    {% endwith %}
+
+    <h2 class="text-lg font-bold text-slate-800 mb-5">
+        <i class="fas fa-layer-group text-indigo-500 mr-2"></i>Parking Zones
+    </h2>
+
+    {% if not venue.zones %}
+    <div class="text-center py-16 text-slate-400">
+        <i class="fas fa-exclamation-circle text-3xl mb-3 block"></i>
+        <p>No parking zones set up yet for this venue.</p>
+    </div>
+    {% else %}
+    <div class="grid sm:grid-cols-2 gap-5">
+        {% for zone in venue.zones %}
+        {% set pct = (1 - zone.slots_available / zone.total_slots * 1.0) * 100 if zone.total_slots > 0 else 100 %}
+        {% set avail_color = 'emerald' if pct < 70 else ('amber' if pct < 90 else 'rose') %}
+        {% set vtype_icons = {'car':'car','bike':'motorcycle','bus':'bus'} %}
+
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <!-- Zone header -->
+            <div class="flex items-center justify-between px-5 py-4 bg-slate-50 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-indigo-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-{{ vtype_icons.get(zone.vehicle_type,'car') }} text-indigo-600 text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-sm text-slate-800">{{ zone.name }}</p>
+                        <p class="text-[10px] text-slate-400">Floor {{ zone.floor }} · {{ zone.vehicle_type|capitalize }}</p>
+                    </div>
+                </div>
+                <span class="bg-{{ avail_color }}-100 text-{{ avail_color }}-700 text-xs font-bold px-2.5 py-1 rounded-full">
+                    {{ zone.slots_available }} free
+                </span>
+            </div>
+
+            <div class="p-5">
+                <!-- Stats row -->
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                    <div class="bg-slate-50 rounded-xl p-3 text-center">
+                        <p class="text-base font-extrabold text-slate-800">{{ zone.total_slots }}</p>
+                        <p class="text-[10px] text-slate-400">Total</p>
+                    </div>
+                    <div class="bg-emerald-50 rounded-xl p-3 text-center">
+                        <p class="text-base font-extrabold text-emerald-600">{{ zone.slots_available }}</p>
+                        <p class="text-[10px] text-slate-400">Free</p>
+                    </div>
+                    <div class="bg-indigo-50 rounded-xl p-3 text-center">
+                        <p class="text-base font-extrabold text-indigo-600">₹{{ zone.price_per_hour|int }}</p>
+                        <p class="text-[10px] text-slate-400">/hr</p>
+                    </div>
+                </div>
+
+                <!-- Occupancy bar -->
+                <div class="mb-4">
+                    <div class="flex justify-between text-[10px] text-slate-400 mb-1.5">
+                        <span>Occupancy</span><span>{{ pct|round(0)|int }}%</span>
+                    </div>
+                    <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-{{ avail_color }}-500 rounded-full transition-all duration-700" style="width:{{ pct }}%"></div>
+                    </div>
+                </div>
+
+                <!-- Overstay note -->
+                <p class="text-[10px] text-slate-400 mb-4">
+                    <i class="fas fa-exclamation-triangle text-amber-400 mr-1"></i>
+                    Overstay charged at {{ zone.overstay_multiplier }}× rate (₹{{ (zone.price_per_hour * zone.overstay_multiplier)|int }}/hr extra)
+                </p>
+
+                <!-- Book button -->
+                {% if zone.slots_available > 0 %}
+                <a href="{{ url_for('events.book_slot', zone_id=zone.id) }}"
+                   class="block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-3 rounded-xl transition">
+                    <i class="fas fa-parking mr-1"></i> Book a spot in {{ zone.name }}
+                </a>
+                {% else %}
+                <div class="w-full text-center bg-slate-200 text-slate-400 font-semibold text-sm py-3 rounded-xl cursor-not-allowed">
+                    <i class="fas fa-times-circle mr-1"></i> Zone Full
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Gate QR scan link (for staff) -->
+    {% if current_user.is_authenticated and current_user.role == 'organizer' %}
+    <div class="mt-8 bg-slate-900 rounded-2xl p-5 flex items-center justify-between">
+        <div>
+            <p class="text-white font-semibold text-sm">You own this venue</p>
+            <p class="text-slate-400 text-xs mt-0.5">Access organizer tools and live dashboard</p>
+        </div>
+        <div class="flex gap-3">
+            <a href="{{ url_for('events.live_dashboard', venue_id=venue.id) }}"
+               class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                <i class="fas fa-chart-bar mr-1"></i> Live Dashboard
+            </a>
+            <a href="{{ url_for('events.gate_scanner', venue_id=venue.id) }}"
+               class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                <i class="fas fa-qrcode mr-1"></i> Gate Scanner
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</main>
+
+{% include 'partials/legal_footer.html' %}
+</body>
+</html>

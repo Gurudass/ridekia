@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkConnect · Terms & Conditions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .prose h2 { font-size: 1.1rem; font-weight: 700; color: #1e293b; margin-top: 2rem; margin-bottom: .5rem; display: flex; align-items: center; gap: .5rem; }
+        .prose h3 { font-size: .95rem; font-weight: 600; color: #334155; margin-top: 1.25rem; margin-bottom: .35rem; }
+        .prose p  { font-size: .875rem; color: #475569; line-height: 1.75; margin-bottom: .75rem; }
+        .prose ul { list-style: none; padding: 0; margin-bottom: .75rem; }
+        .prose ul li { font-size: .875rem; color: #475569; line-height: 1.75; padding-left: 1.4rem; position: relative; }
+        .prose ul li::before { content: "•"; position: absolute; left: .4rem; color: #6366f1; font-weight: 700; }
+        .toc-link { display: block; font-size: .8rem; color: #64748b; padding: .3rem .75rem; border-radius: .5rem; transition: all .15s; border-left: 2px solid transparent; }
+        .toc-link:hover { background: #eef2ff; color: #4f46e5; border-left-color: #6366f1; }
+        .toc-link.active { background: #eef2ff; color: #4f46e5; border-left-color: #6366f1; font-weight: 600; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-700 min-h-screen">
+
+<!-- HEADER -->
+<header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between h-14">
+            <div class="flex items-center gap-3">
+                <a href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.home') }}"
+                   class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 transition">
+                    <i class="fas fa-arrow-left text-sm"></i>
+                </a>
+                <div class="flex items-center gap-2">
+                    <span class="flex h-8 w-8 bg-indigo-600 rounded-lg items-center justify-center shadow-sm">
+                        <i class="fas fa-parking text-white text-sm"></i>
+                    </span>
+                    <span class="font-bold text-base text-slate-800">Park<span class="text-indigo-600">Connect</span></span>
+                </div>
+            </div>
+            <span class="text-xs text-slate-400 hidden sm:block">Last updated: February 2025</span>
+        </div>
+    </div>
+</header>
+
+<!-- HERO -->
+<div class="bg-gradient-to-br from-indigo-600 to-indigo-800 text-white py-12 px-4">
+    <div class="max-w-3xl mx-auto text-center">
+        <div class="inline-flex items-center justify-center w-14 h-14 bg-white/10 rounded-2xl mb-4">
+            <i class="fas fa-file-contract text-2xl"></i>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold mb-2">Terms & Conditions</h1>
+        <p class="text-indigo-200 text-sm max-w-xl mx-auto">
+            Please read these terms carefully before using ParkConnect. By using our service, you agree to be bound by these terms.
+        </p>
+    </div>
+</div>
+
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex gap-8">
+
+    <!-- TOC (sticky sidebar) -->
+    <aside class="hidden lg:block w-56 flex-shrink-0">
+        <div class="sticky top-20 bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-3">Contents</p>
+            <nav class="space-y-0.5" id="toc">
+                <a href="#acceptance"    class="toc-link">1. Acceptance of Terms</a>
+                <a href="#service"       class="toc-link">2. Description of Service</a>
+                <a href="#accounts"      class="toc-link">3. User Accounts</a>
+                <a href="#conduct"       class="toc-link">4. User Conduct</a>
+                <a href="#privacy"       class="toc-link">5. Privacy</a>
+                <a href="#intellectual"  class="toc-link">6. Intellectual Property</a>
+                <a href="#disclaimers"   class="toc-link">7. Disclaimers</a>
+                <a href="#liability"     class="toc-link">8. Limitation of Liability</a>
+                <a href="#termination"   class="toc-link">9. Termination</a>
+                <a href="#governing"     class="toc-link">10. Governing Law</a>
+                <a href="#contact"       class="toc-link">11. Contact Us</a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="flex-1 min-w-0">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-7 sm:p-10 prose">
+
+            <!-- Alert -->
+            <div class="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl p-4 mb-8 not-prose">
+                <i class="fas fa-exclamation-triangle text-amber-500 mt-0.5 flex-shrink-0"></i>
+                <p class="text-xs text-amber-800 font-medium leading-relaxed">
+                    By accessing or using ParkConnect, you agree to comply with and be bound by these Terms and Conditions. If you disagree with any part, please do not use our service.
+                </p>
+            </div>
+
+            <section id="acceptance">
+                <h2><i class="fas fa-handshake text-indigo-400 text-sm"></i> 1. Acceptance of Terms</h2>
+                <p>These Terms and Conditions ("Terms") govern your use of ParkConnect ("Service"), operated by ParkConnect ("we", "us", or "our"). By registering an account, scanning a QR code, or otherwise accessing the Service, you agree to these Terms in full.</p>
+                <p>We reserve the right to modify these Terms at any time. Changes become effective immediately upon posting. Continued use of the Service after changes constitutes your acceptance of the revised Terms.</p>
+            </section>
+
+            <section id="service">
+                <h2><i class="fas fa-car text-indigo-400 text-sm"></i> 2. Description of Service</h2>
+                <p>ParkConnect is a QR-based vehicle communication platform that enables members of the public to anonymously contact vehicle owners regarding parking-related issues including, but not limited to:</p>
+                <ul>
+                    <li>Vehicles blocking driveways or other vehicles</li>
+                    <li>Headlights or hazard lights left on</li>
+                    <li>Emergency situations requiring the owner's immediate attention</li>
+                    <li>General parking queries</li>
+                </ul>
+                <p>The Service facilitates anonymous text-based communication between vehicle owners and third parties. ParkConnect does not mediate, monitor, or guarantee the accuracy of any messages exchanged.</p>
+            </section>
+
+            <section id="accounts">
+                <h2><i class="fas fa-user-circle text-indigo-400 text-sm"></i> 3. User Accounts</h2>
+                <h3>3.1 Registration</h3>
+                <p>To use the owner-side features of ParkConnect, you must create an account with a valid email address and phone number. You are responsible for maintaining the confidentiality of your credentials.</p>
+                <h3>3.2 Accuracy of Information</h3>
+                <p>You agree to provide accurate, current, and complete information during registration and to update such information as necessary. We reserve the right to suspend or terminate accounts with inaccurate information.</p>
+                <h3>3.3 Account Security</h3>
+                <p>You are solely responsible for all activities that occur under your account. Notify us immediately at <strong>support@parkconnect.app</strong> if you suspect unauthorized access to your account.</p>
+            </section>
+
+            <section id="conduct">
+                <h2><i class="fas fa-shield-alt text-indigo-400 text-sm"></i> 4. User Conduct</h2>
+                <p>You agree not to use the Service to:</p>
+                <ul>
+                    <li>Harass, threaten, or intimidate vehicle owners or other users</li>
+                    <li>Send spam, unsolicited messages, or false emergency alerts</li>
+                    <li>Attempt to discover the personal identity of vehicle owners</li>
+                    <li>Upload or transmit any malicious code, viruses, or harmful content</li>
+                    <li>Circumvent any security or access control mechanisms</li>
+                    <li>Use the Service for any unlawful purpose or in violation of any applicable law</li>
+                </ul>
+                <p>Violation of these rules may result in immediate account termination and referral to law enforcement authorities where applicable.</p>
+            </section>
+
+            <section id="privacy">
+                <h2><i class="fas fa-lock text-indigo-400 text-sm"></i> 5. Privacy</h2>
+                <p>Your privacy is important to us. Our <a href="{{ url_for('main.privacy') }}" class="text-indigo-600 hover:underline">Privacy Policy</a> explains how we collect, use, and protect your information, and is incorporated into these Terms by reference.</p>
+                <p>Anonymity of the scanning party is a core design principle. We do not share scanner phone numbers, IP addresses, or personal details with vehicle owners through the platform.</p>
+            </section>
+
+            <section id="intellectual">
+                <h2><i class="fas fa-copyright text-indigo-400 text-sm"></i> 6. Intellectual Property</h2>
+                <p>All content, features, and functionality of ParkConnect, including but not limited to text, graphics, logos, QR codes, and software, are the exclusive property of ParkConnect and are protected by applicable intellectual property laws.</p>
+                <p>You are granted a limited, non-exclusive, non-transferable license to use the Service for its intended purpose only.</p>
+            </section>
+
+            <section id="disclaimers">
+                <h2><i class="fas fa-exclamation-circle text-indigo-400 text-sm"></i> 7. Disclaimers</h2>
+                <p>The Service is provided on an "AS IS" and "AS AVAILABLE" basis without warranties of any kind, either express or implied, including but not limited to implied warranties of merchantability, fitness for a particular purpose, or non-infringement.</p>
+                <p>ParkConnect does not guarantee that the vehicle owner will respond to any notification, or that the notification will be received in a timely manner.</p>
+            </section>
+
+            <section id="liability">
+                <h2><i class="fas fa-balance-scale text-indigo-400 text-sm"></i> 8. Limitation of Liability</h2>
+                <p>To the maximum extent permitted by applicable law, ParkConnect shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including but not limited to loss of data, loss of profits, or service interruption, arising from your use of the Service.</p>
+            </section>
+
+            <section id="termination">
+                <h2><i class="fas fa-door-open text-indigo-400 text-sm"></i> 9. Termination</h2>
+                <p>We reserve the right to suspend or terminate your account and access to the Service at our sole discretion, without notice, for conduct that we believe violates these Terms or is harmful to other users, us, third parties, or for any other reason.</p>
+            </section>
+
+            <section id="governing">
+                <h2><i class="fas fa-gavel text-indigo-400 text-sm"></i> 10. Governing Law</h2>
+                <p>These Terms shall be governed by and construed in accordance with the laws of India, without regard to its conflict of law provisions. Any disputes shall be subject to the exclusive jurisdiction of the courts located in Bangalore, Karnataka.</p>
+            </section>
+
+            <section id="contact">
+                <h2><i class="fas fa-envelope text-indigo-400 text-sm"></i> 11. Contact Us</h2>
+                <p>If you have any questions about these Terms, please contact us:</p>
+                <div class="not-prose bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                    <p class="text-sm text-slate-600 flex items-center gap-2"><i class="fas fa-envelope text-indigo-400 w-4"></i> support@parkconnect.app</p>
+                    <p class="text-sm text-slate-600 flex items-center gap-2"><i class="fas fa-map-marker-alt text-indigo-400 w-4"></i> Bangalore, Karnataka, India</p>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+{% include 'partials/legal_footer.html' %}
+
+<script>
+// TOC active state on scroll
+const sections = document.querySelectorAll('section[id]');
+const tocLinks = document.querySelectorAll('.toc-link');
+window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.id; });
+    tocLinks.forEach(l => { l.classList.toggle('active', l.getAttribute('href') === '#' + current); });
+});
+</script>
+</body>
+</html>

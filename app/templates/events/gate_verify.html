@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gate Verify · ParkConnect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>body{font-family:'Inter',sans-serif;}</style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex flex-col">
+
+<header class="border-b border-slate-700 px-4 sm:px-6 py-3 flex items-center gap-3">
+    <button onclick="history.back()" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-700 text-slate-400">
+        <i class="fas fa-arrow-left text-sm"></i>
+    </button>
+    <div>
+        <p class="font-extrabold text-sm">Booking Verification</p>
+        <p class="text-[10px] text-slate-400">Gate Entry / Exit</p>
+    </div>
+</header>
+
+<main class="flex-1 flex flex-col items-center justify-center px-4 py-8">
+
+    {% if error %}
+    <!-- INVALID QR -->
+    <div class="w-full max-w-sm text-center">
+        <div class="w-20 h-20 bg-rose-600/20 border-2 border-rose-500 rounded-3xl flex items-center justify-center mx-auto mb-5">
+            <i class="fas fa-times text-3xl text-rose-400"></i>
+        </div>
+        <h1 class="text-xl font-extrabold text-rose-400 mb-2">Invalid QR Code</h1>
+        <p class="text-slate-400 text-sm mb-6">{{ error }}</p>
+        <button onclick="history.back()" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-semibold py-3 rounded-xl transition">
+            <i class="fas fa-arrow-left mr-1"></i> Back to Scanner
+        </button>
+    </div>
+
+    {% elif action_taken == 'entry' %}
+    <!-- ENTRY SUCCESS -->
+    <div class="w-full max-w-sm text-center">
+        <div class="w-24 h-24 bg-emerald-500/20 border-4 border-emerald-500 rounded-full flex items-center justify-center mx-auto mb-5">
+            <i class="fas fa-car text-4xl text-emerald-400"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold text-emerald-400 mb-1">Entry Allowed ✅</h1>
+        <p class="text-slate-300 text-base font-bold mb-5">{{ booking.vehicle_number }}</p>
+        <div class="bg-slate-800 rounded-2xl p-5 text-left space-y-3 mb-6">
+            {% for label, val in [('Venue', booking.venue.name),('Zone', booking.slot.zone.name),('Slot', booking.slot.slot_number),('Booked', booking.booked_hours|int|string ~ ' hours'),('Entry Time', booking.entry_time.strftime('%H:%M, %d %b') if booking.entry_time else '-')] %}
+            <div class="flex justify-between text-sm">
+                <span class="text-slate-400">{{ label }}</span>
+                <span class="font-semibold">{{ val }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        <button onclick="history.back()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl transition">
+            <i class="fas fa-check mr-1"></i> Done — Scan Next
+        </button>
+    </div>
+
+    {% elif action_taken == 'exit' %}
+    <!-- EXIT + PAYMENT summary -->
+    <div class="w-full max-w-sm">
+        <div class="text-center mb-6">
+            <div class="w-20 h-20 bg-indigo-500/20 border-4 border-indigo-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-flag-checkered text-3xl text-indigo-400"></i>
+            </div>
+            <h1 class="text-xl font-extrabold text-indigo-300">Exit Processed</h1>
+            <p class="text-slate-300 font-bold">{{ booking.vehicle_number }}</p>
+        </div>
+
+        <div class="bg-slate-800 rounded-2xl p-5 space-y-3 mb-4">
+            {% for label, val in [('Duration', booking.duration_hours|string ~ ' hrs'),('Entry', booking.entry_time.strftime('%H:%M') if booking.entry_time else '-'),('Exit', booking.exit_time.strftime('%H:%M') if booking.exit_time else '-'),('Base Amount', '₹' ~ booking.base_amount)] %}
+            <div class="flex justify-between text-sm">
+                <span class="text-slate-400">{{ label }}</span>
+                <span class="font-semibold">{{ val }}</span>
+            </div>
+            {% endfor %}
+
+            {% if penalty > 0 %}
+            <div class="flex justify-between text-sm bg-rose-900/40 rounded-lg px-3 py-2">
+                <span class="text-rose-400 flex items-center gap-1"><i class="fas fa-exclamation-triangle"></i> Overstay Penalty</span>
+                <span class="text-rose-400 font-bold">₹{{ penalty }}</span>
+            </div>
+            {% endif %}
+
+            <div class="border-t border-slate-600 pt-3 flex justify-between">
+                <span class="font-bold text-base">Total Collected</span>
+                <span class="font-extrabold text-xl text-emerald-400">₹{{ total_due }}</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <div class="bg-emerald-600/20 border border-emerald-500/40 rounded-xl p-4 text-center">
+                <i class="fas fa-money-bill-wave text-emerald-400 text-xl mb-1 block"></i>
+                <p class="text-xs font-bold text-emerald-300">Collect Cash</p>
+                <p class="text-sm font-extrabold text-emerald-400">₹{{ total_due }}</p>
+            </div>
+            <div class="bg-slate-800 border border-slate-600 rounded-xl p-4 text-center">
+                <i class="fas fa-check-circle text-slate-400 text-xl mb-1 block"></i>
+                <p class="text-xs font-bold text-slate-300">Payment Mode</p>
+                <p class="text-sm font-semibold text-slate-400">{{ booking.payment_mode|capitalize }}</p>
+            </div>
+        </div>
+
+        <button onclick="history.back()" class="w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition">
+            Done — Scan Next
+        </button>
+    </div>
+
+    {% else %}
+    <!-- BOOKING FOUND — show action buttons -->
+    <div class="w-full max-w-sm">
+        <!-- Status badge -->
+        {% set status_cfg = {
+            'confirmed': ('amber', 'clock', 'Awaiting Entry'),
+            'entered':   ('emerald', 'car', 'Currently Parked'),
+            'exited':    ('slate', 'flag-checkered', 'Already Exited'),
+            'cancelled': ('rose', 'times-circle', 'Cancelled')
+        } %}
+        {% set sc = status_cfg.get(booking.status, ('slate','question-circle','Unknown')) %}
+
+        <div class="text-center mb-5">
+            <div class="w-16 h-16 bg-{{ sc[0] }}-500/20 border-2 border-{{ sc[0] }}-500 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <i class="fas fa-{{ sc[1] }} text-xl text-{{ sc[0] }}-400"></i>
+            </div>
+            <h1 class="text-xl font-extrabold">{{ booking.vehicle_number }}</h1>
+            <span class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-{{ sc[0] }}-500/20 text-{{ sc[0] }}-400 mt-1">
+                {{ sc[2] }}
+            </span>
+        </div>
+
+        <!-- Booking details -->
+        <div class="bg-slate-800 rounded-2xl p-5 space-y-2.5 mb-5">
+            {% for label, val in [
+                ('Venue', booking.venue.name),
+                ('Zone', booking.slot.zone.name ~ ' · Floor ' ~ booking.slot.zone.floor),
+                ('Slot', booking.slot.slot_number),
+                ('Date', booking.booking_date.strftime('%d %B %Y')),
+                ('Booked Duration', booking.booked_hours|int|string ~ ' hrs'),
+                ('Base Amount', '₹' ~ booking.base_amount),
+                ('Payment', booking.payment_mode|capitalize ~ ' · ' ~ booking.payment_status|capitalize),
+            ] %}
+            <div class="flex justify-between text-sm">
+                <span class="text-slate-400">{{ label }}</span>
+                <span class="font-semibold">{{ val }}</span>
+            </div>
+            {% endfor %}
+            {% if booking.entry_time %}
+            <div class="flex justify-between text-sm">
+                <span class="text-slate-400">Entry</span>
+                <span class="text-emerald-400 font-semibold">{{ booking.entry_time.strftime('%H:%M, %d %b') }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Action buttons -->
+        <form method="POST">
+            {% if booking.status == 'confirmed' %}
+            <button name="action" value="entry"
+                    class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-4 rounded-2xl transition flex items-center justify-center gap-2 text-base mb-3">
+                <i class="fas fa-sign-in-alt"></i> Allow Entry
+            </button>
+            {% elif booking.status == 'entered' %}
+            {% if now %}
+            {% set hrs_inside = ((now - booking.entry_time).total_seconds() / 3600)|round(1) if booking.entry_time else 0 %}
+            <div class="bg-slate-800 rounded-xl p-3 text-center mb-3">
+                <p class="text-slate-400 text-xs">Time inside</p>
+                <p class="text-2xl font-extrabold text-{{ 'rose' if hrs_inside > booking.booked_hours else 'emerald' }}-400">{{ hrs_inside }} hrs</p>
+                {% if hrs_inside > booking.booked_hours %}
+                <p class="text-rose-400 text-xs font-bold">Overstay! Est. penalty: ₹{{ ((hrs_inside - booking.booked_hours) * booking.slot.zone.price_per_hour * booking.slot.zone.overstay_multiplier)|round(0)|int }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+            <button name="action" value="exit"
+                    class="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-4 rounded-2xl transition flex items-center justify-center gap-2 text-base">
+                <i class="fas fa-sign-out-alt"></i> Log Exit & Collect Payment
+            </button>
+            {% else %}
+            <div class="text-center bg-slate-800 rounded-xl py-4 text-slate-400 text-sm">
+                No action available ({{ booking.status }})
+            </div>
+            {% endif %}
+        </form>
+    </div>
+    {% endif %}
+
+</main>
+</body>
+</html>
