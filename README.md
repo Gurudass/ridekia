@@ -1,13 +1,27 @@
-<h1 align="center">🚗 RideMobility Booking Platform</h1>
-<p align="center"><b>Modern On-Demand Ride Scheduling & Fleet Management Application</b></p>
+# RideMobility Booking Platform
 
-## Overview
-A responsive on-demand ride booking web application providing real-time ride quotes, driver allocation simulation, and interactive route selection.
+**Responsive On-Demand Transportation & Fleet Scheduling Application**
 
-## Features
-- **Interactive Ride Booking:** Fast vehicle category selection (Economy, Comfort, XL) with upfront fare estimation.
-- **Real-time Status Updates:** Live trip status progression from driver matching to destination arrival.
-- **Mobile-First Responsive Design:** Optimized for all screen sizes with fluid animations.
+---
 
-## Tech Stack
-- React.js, JavaScript (ES6+), CSS3 / Flexbox, REST APIs
+### Overview
+A responsive on-demand ride booking web application providing real-time ride quotes, vehicle category selection, and trip tracking.
+
+---
+
+### Features
+* **Upfront Fare Calculation:** Vehicle tier selection with instant distance and fare computation.
+* **Trip Lifecycle State Machine:** Tracking trip progression from driver allocation to completion.
+* **Fluid UI/UX:** Mobile-first, responsive interface engineered for high readability and fast interaction.
+
+---
+
+### Technical Stack
+* React.js, JavaScript (ES6+), CSS3 Flexbox/Grid, REST APIs
+
+---
+
+### Author
+**Guru Das**  
+Senior Full-Stack & Generative AI Engineer  
+[GitHub Profile](https://github.com/Gurudass)
